@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "chrome-devtools": {
+        "type": "local",
+        "command": ["bunx", "chrome-devtools-mcp@latest"]
+      }
+    }
+  }
+}

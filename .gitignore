@@ -1,16 +1,10 @@
-# Secrets / локальні конфіги
-.env
-.env.*
-*.local
-.vscode/sftp.json
-opencode.jsonc
-
-# Системні файли
-Thumbs.db
-.DS_Store
-
-# Кеш і логи
+node_modules/
+.agents/
+storage/*.sqlite
+storage/*.sqlite-*
+storage/cache/*.json
+storage/uploads/*
+!storage/uploads/.gitkeep
 *.log
-data/cache/
-
-.vercel
+.DS_Store
+Thumbs.db
