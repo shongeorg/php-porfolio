@@ -41,7 +41,7 @@ function buildWhere(options: ProjectListOptions): { clause: string; params: Arra
 
   const tag = options.tag?.trim();
   if (tag) {
-    parts.push("(',' || tags || ',') LIKE ?");
+    parts.push("(',' || REPLACE(tags, ', ', ',') || ',') LIKE ?");
     params.push(`%,${tag},%`);
   }
 

@@ -71,7 +71,9 @@ export function formInt(form: FormData, key: string, fallback = 0): number {
 }
 
 export function formFlag(form: FormData, key: string): number {
-  return form.get(key) === null ? 0 : 1;
+  const value = form.get(key);
+  if (typeof value !== "string") return 0;
+  return ["1", "on", "true", "yes"].includes(value.trim().toLowerCase()) ? 1 : 0;
 }
 
 const TRANSLIT: Record<string, string> = {
