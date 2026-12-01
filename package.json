@@ -1,11 +1,20 @@
 {
   "name": "bun-portfolio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "start": "bun src/index.ts",
-    "seed": "bun src/seed.ts"
+    "dev": "bun scripts/dev.ts",
+    "dev:backend": "bun --watch backend/src/index.ts",
+    "dev:frontend": "cd frontend && bun run dev -- --port ${FRONTEND_PORT:-3000}",
+    "build": "cd frontend && bun run build",
+    "start": "bun scripts/start.ts",
+    "seed": "bun backend/src/seed.ts",
+    "db:generate": "cd backend && bunx drizzle-kit generate",
+    "typecheck": "cd backend && bunx tsc --noEmit && cd ../frontend && bun run check"
   }
 }

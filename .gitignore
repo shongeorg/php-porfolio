@@ -1,5 +1,8 @@
 node_modules/
 .agents/
+frontend/.svelte-kit/
+frontend/build/
+backend/drizzle/
 storage/*.sqlite
 storage/*.sqlite-*
 storage/cache/*.json
