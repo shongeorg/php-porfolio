@@ -1,9 +1,0 @@
-{
-  "name": "@portfolio/api",
-  "version": "0.0.0",
-  "private": true,
-  "main": "dist/main.js",
-  "dependencies": {
-    "@portfolio/contracts": "workspace:*"
-  }
-}

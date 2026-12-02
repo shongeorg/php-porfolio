@@ -1,0 +1,43 @@
+@let(pageTitle = $props.get('title'))
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ pageTitle ? `${pageTitle} - Портфоліо` : 'Портфоліо' }}</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/" class="site-header__logo">
+        <span>{{ $t('site.title') }}</span>
+      </a>
+
+      <div class="site-header__actions">
+        @if(session.admin)
+          <a href="/admin" class="btn btn--ghost">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 4v16l8-8L8 4z"/><path d="M12 8v4l4 4L12 8z"/></svg>
+            Адмінка
+          </a>
+        @endif
+
+        @if(!session.admin)
+          <a href="/admin/login" class="btn btn--ghost">Увійти</a>
+        @endif
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">{{{ await $slots.main() }}}</main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>© {{ now.year }} Портфоліо. All rights reserved.</p>
+    </div>
+  </footer>
+
+  @include('partials/flash_alerts')
+</body>
+</html>

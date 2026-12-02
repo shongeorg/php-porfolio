@@ -1,0 +1,10 @@
+@layouts.app({ title: 'robots.txt' })
+  <div class="robots">
+    User-agent: *
+    Disallow:
+
+    @foreach(disallowRule in disallow)
+      Disallow: {disallowRule}
+    @endforeach
+  </div>
+@end

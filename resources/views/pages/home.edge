@@ -1,0 +1,55 @@
+@layouts.app({ title: 'Головна' })
+  <div class="home">
+    <div class="home__hero">
+      <div class="hero__content">
+        <h1 class="hero__title">Портфоліо розробника</h1>
+        <p class="hero__subtitle">Веб-розробка та AdonisJS</p>
+        <a href="/projects" class="btn btn--primary">Показати проєкти</a>
+      </div>
+    </div>
+
+    <section class="home__stats">
+      <div class="stat-card">
+        <span class="stat-card__label">Проєкти</span>
+        <strong class="stat-card__value" id="projects-count">{{ totalProjects || 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Послідовність</span>
+        <strong class="stat-card__value">{{ totalPages || 1 }}</strong>
+      </div>
+    </section>
+
+    <section class="home__featured">
+      <h2>Вибрані проєкти</h2>
+      <div class="projects-grid">
+        @if(projects && projects.length > 0)
+          @each(project in projects)
+            <article class="project-card">
+              <a class="project-card__media" href="/projects/{project.slug}" tabindex="-1" aria-hidden="true">
+                @if(project.image)
+                  <img src="/storage/uploads/{project.image}" alt="{project.title}" loading="lazy" width="640" height="360" />
+                @else
+                  <span class="project-card__initial" aria-hidden="true">{project.title.slice(0, 1).toUpperCase()}</span>
+                @endif
+              </a>
+              <div class="project-card__body">
+                <div class="project-card__meta">
+                  @if(project.featured)
+                    <span class="badge badge--accent">Вибірковий</span>
+                  @endif
+                  <time datetime="{project.created_at}">{project.created_at}</time>
+                </div>
+                <h3 class="project-card__title">{project.title}</h3>
+              </div>
+            </article>
+          @endeach
+        @else
+          <div class="empty-state">
+            <h2>Немає проєктів</h2>
+            <p>Більш не проєктів у базі даних.</p>
+          </div>
+        @endif
+      </div>
+    </section>
+  </div>
+@end

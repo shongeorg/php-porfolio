@@ -1,0 +1,43 @@
+@auth.layout('admin.auth-layout')({ title: 'Dashboard' })
+  <div class="admin-dashboard">
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <span class="stat-card__label">Всього проєктів</span>
+        <strong class="stat-card__value">{{ totalProjects || 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Активних</span>
+        <strong class="stat-card__value">{{ activeProjects || 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Вибраних</span>
+        <strong class="stat-card__value">{{ featuredProjects || 0 }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__label">Налаштувань</span>
+        <strong class="stat-card__value">{{ totalSettings || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-recent">
+      <h3>Останні дії</h3>
+      <div class="activity-list">
+        @if(recentActivity && recentActivity.length > 0)
+          @foreach(activity in recentActivity)
+            <div class="activity-item">
+              <span class="activity-icon">
+                @svg('lucide:alert-circle', { width: 14, height: 14 })
+              </span>
+              <div class="activity-content">
+                <span class="activity-action">{action}</span>
+                <span class="activity-time">{formatDateTime(created_at)}</span>
+              </div>
+            </div>
+          @endforeach
+        @else
+          <p>Немає останніх дій</p>
+        @endif
+      </div>
+    </div>
+  </div>
+@end

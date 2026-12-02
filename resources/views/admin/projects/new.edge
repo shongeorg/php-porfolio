@@ -1,0 +1,73 @@
+@auth.layout('admin.auth-layout')({ title: 'Новий проєкт' })
+  <div class="admin-form">
+    <form method="POST" action="/admin/projects" enctype="multipart/form-data">
+      {{ csrfField() }}
+
+      <div class="form-group">
+        <label for="title">Назва проєкту</label>
+        <input type="text" id="title" name="title" value="{values.title || ''}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="slug">Slug</label>
+        <input type="text" id="slug" name="slug" value="{values.slug || ''}" required />
+        <small>Унікальний ідентифікатор (тільки малі літери, цифри, дефіс)</small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Опис</label>
+        <textarea id="description" name="description" rows="3">{values.description || ''}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="url">URL проєкту</label>
+        <input type="url" id="url" name="url" value="{values.url || ''}" />
+      </div>
+
+      <div class="form-group">
+        <label for="repoUrl">GitHub репозиторій</label>
+        <input type="text" id="repoUrl" name="repoUrl" value="{values.repoUrl || ''}" />
+      </div>
+
+      <div class="form-group">
+        <label for="image">Обкладинка (img файл)</label>
+        <input type="file" id="image" name="image" />
+        <small>Формати: png, jpeg, webp, gif, avif</small>
+      </div>
+
+      <div class="form-group">
+        <label>Теги (через кому)</label>
+        <input type="text" name="tags" value="{values.tags || ''}" placeholder="tag1,tag2,tag3" />
+      </div>
+
+      <div class="form-group form-group--checkbox">
+        <label>
+          <input type="checkbox" name="featured" {values.featured ? 'checked' : '' } />
+          Вибірковий проєкт
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Активність</label>
+        <div class="form-check">
+          <input type="radio" id="isActiveYes" name="isActive" value="1" {values.isActive === 1 ? 'checked' : '' } />
+          <label for="isActiveYes">Так</label>
+        </div>
+        <div class="form-check">
+          <input type="radio" id="isActiveNo" name="isActive" value="0" {values.isActive === 0 ? 'checked' : '' } />
+          <label for="isActiveNo">Ні</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sortOrder">Порядок сортування</label>
+        <input type="number" id="sortOrder" name="sortOrder" value="{values.sortOrder || 0}" min="0" />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Створити проєкт</button>
+        <a href="/admin/projects" class="btn btn--ghost">Скасувати</a>
+      </div>
+    </form>
+  </div>
+@end

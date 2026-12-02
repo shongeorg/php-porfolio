@@ -1,19 +1,33 @@
-node_modules/
-.agents/
-.nx/
-dist/
-coverage/
-pnpm-debug.log*
-storybook-static/
-apps/web/.next/
-apps/web/out/
-apps/api/src/generated/
-*.tsbuildinfo
+# Dependencies and AdonisJS build
+node_modules
+build
+.adonisjs
+\#generated/
+tmp/*
+!tmp/.gitkeep
+
+# Runtime data
 storage/*.sqlite
-storage/*.sqlite-*
-storage/cache/*.json
-storage/uploads/*
-!storage/uploads/.gitkeep
-*.log
+storage/cache/
+storage/uploads/
+
+# Secrets
+.env
+.env.local
+.env.production.local
+.env.development.local
+
+# Frontend assets compiled code
+public/assets
+
+# Build tools specific
+npm-debug.log
+yarn-error.log
+
+# Editors specific
+.fleet
+.idea
+.vscode
+
+# Platform specific
 .DS_Store
-Thumbs.db

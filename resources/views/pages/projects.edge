@@ -1,0 +1,51 @@
+@layouts.app({ title: 'Проєкти' })
+  <div class="projects">
+    <div class="section__header">
+      <h2>{{ $t('projects.title', { default: 'Проєкти' }) }}</h2>
+      <div class="search-wrapper">
+        <form action="/projects" method="GET" class="search-form">
+          <input type="search" name="search" placeholder="Пошук проєктів..." value="{search}" />
+          <button type="submit" class="search-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.3-4.3"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      @if(projects && projects.length > 0)
+        @foreach(project in projects)
+          <article class="project-card">
+            <a class="project-card__media" href="/projects/{project.slug}" tabindex="-1" aria-hidden="true">
+              @if(project.image)
+                <img src="/storage/uploads/{project.image}" alt="{project.title}" loading="lazy" width="640" height="360" />
+              @else
+                <span class="project-card__initial" aria-hidden="true">{project.title.slice(0, 1).toUpperCase()}</span>
+              @endif
+            </a>
+            <div class="project-card__body">
+              <div class="project-card__meta">
+                @if(project.featured)
+                  <span class="badge badge--accent">Вибірковий</span>
+                @endif
+                <time datetime="{project.created_at}">{formatDate(project.created_at)}</time>
+              </div>
+              <h3 class="project-card__title">{project.title}</h3>
+              <p class="project-card__description">{project.description || 'Опис відсутній'}</p>
+            </div>
+          </article>
+        @endforeach
+      @else
+        <div class="empty-state">
+          <h2>Проєкти не знайдено</h2>
+          <p>Спробуйте змінити фільтри пошуку.</p>
+        </div>
+      @endif
+    </div>
+
+    {{> partials/pagination { page, totalPages, basePath: '/projects', params: { search } } }}
+  </div>
+@end

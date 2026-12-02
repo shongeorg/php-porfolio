@@ -1,171 +1,304 @@
-# Portfolio — AdonisJS + Edge + Lucid
+<div align="center">
 
-Full-stack портфоліо на **AdonisJS 7 + TypeScript**. Один Node.js application обслуговує публічні сторінки, адмінку, форми, авторизацію та роботу з даними. HTML рендериться сервером через **Edge**. База даних — **SQLite**, доступ до неї — через **Lucid ORM**.
+  <!-- Add your cover image here -->
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/adonisjs/starter-kits/blob/main/docs/hypermedia-dark.png?raw=true">
+    <img src="https://github.com/adonisjs/starter-kits/blob/main/docs/hypermedia-light.png?raw=true" alt="AdonisJS Hypermedia Starter Kit" width="100%">
+  </picture>
 
-Це цільова архітектура після міграції з попереднього Nx/NestJS/Next.js стеку. Міграція має виконуватися поетапно: спочатку агент досліджує старий monorepo та переносить його дизайн, стилі, компоненти, assets і функціональність у новий AdonisJS application; потім запускає та перевіряє новий застосунок; і лише після успішної перевірки видаляє старий Nx monorepo та legacy runtime. Старий проєкт не можна видаляти на початку міграції.
+  <h1>Hypermedia Starter Kit</h1>
 
-## Стек
+  <p>
+    <strong>A batteries-included AdonisJS starter kit for building modern server-rendered web applications.</strong>
+  </p>
 
-| Рівень | Технології |
-|---|---|
-| Runtime | Node.js 26.14.0 LTS, версія зафіксована в `.nvmrc` |
-| Framework | AdonisJS 7.7.x |
-| Мова | TypeScript |
-| Пакетний менеджер | pnpm 12.25.1 |
-| Views | Edge templates |
-| ORM | Lucid ORM |
-| Database | SQLite |
-| Auth / sessions | Офіційні AdonisJS packages |
-| Validation | VineJS |
-| Frontend | HTML + Edge + чистий CSS + мінімальний vanilla JS |
-| CSS guidance | GoogleChrome Modern Web Guidance skill |
-| Tests | AdonisJS Japa |
+  <p>
+    Built for developers who believe in the power of hypermedia and want to ship fast without sacrificing DX.
+  </p>
 
-AdonisJS 7 потребує Node.js 24 або новішого. Проєкт зафіксований на Node.js 26.14.0 — актуальному LTS релізі на момент оновлення документації.
+  <br>
 
-## Environment та конфігурація
+<a href="#-whats-in-the-box">Features</a>
+<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+<a href="#-quick-start">Quick Start</a>
+<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+<a href="https://adonisjs.com">Documentation</a>
 
-- Для порту web application використовувати одну змінну середовища `PORT` — порт AdonisJS.
-- Не додавати окремі `API_PORT`, `WEB_PORT`, `FRONTEND_PORT` або інші application ports. У проєкті має бути один порт AdonisJS.
-- Поточні налаштування бази даних, шлях/файл SQLite, логін адміністратора та пароль залишити такими, як вони є зараз. Не змінювати, не генерувати заново, не скидати й не підміняти ці значення під час міграції.
-- Перенести наявні DB/admin credentials у цільову конфігурацію без зміни їхніх значень. Не записувати секрети в документацію.
+  <br>
+  <br>
 
-## Архітектурні правила
+</div>
 
-- AdonisJS — єдиний application framework для web, server-side rendering та backend.
-- Edge — єдиний HTML template engine. Не додавати React, Vue, Next.js, NestJS, API client чи окремий frontend application.
-- Lucid — єдиний ORM. Не додавати Prisma, Drizzle або інший data layer.
-- SQLite залишається основною базою. Використовувати Lucid migrations і seeders; не синхронізувати схему через ORM push-команди.
-- Використовувати офіційні AdonisJS packages для auth, sessions, validation, routing, middleware, uploads та інших задач, якщо пакет покриває потребу.
-- Публічні сторінки та адмінка рендеряться на сервері. Не будувати JSON API для внутрішньої взаємодії сторінок, якщо це не потрібний зовнішній контракт.
-- Усі залежності та скрипти керуються pnpm.
-- Не додавати залежності без реальної потреби.
-- У коді TypeScript не писати коментарі, якщо вони не запитані.
-- Інтерфейс і тексти сайту — українською.
+---
 
-## Дизайн і компоненти
+## ✨ What's in the Box
 
-Візуальний дизайн поточного портфоліо зберігається. Міграція фреймворку не є приводом для редизайну.
+This starter kit is designed to help you build production-ready web applications with server-side rendering, progressive enhancement, and minimal JavaScript. It's perfect for building traditional web apps, admin panels, content sites, and SaaS applications.
 
-Зберегти поточні кольори, типографіку, відступи, форми, картки, навігацію, адаптивність, світлу/темну тему, анімації та загальну композицію. Поточний CSS — джерело дизайну; переносити його як чистий CSS, не переписуючи без потреби.
+### 🎯 Core Features
 
-React-компоненти з попередньої UI-бібліотеки перевести в Edge components/partials з тією ж візуальною поведінкою:
+- **🔐 Authentication System** - Complete user signup, login, and session management out of the box
+- **📝 Pre-built UI Components** - Form inputs, buttons, alerts, avatars, and more ready to use
+- **⚡️ Server-Side Rendering** - Fast initial page loads with Edge.js templating
+- **🎨 Custom Design System** - Hand-written CSS built on semantic design tokens, re-themed from one place in `app.css` (no framework bloat)
+- **🌗 Dark Mode** - Light and dark themes with a header toggle, remembered in a cookie and server-rendered with no flash
+- **🧩 Layouts** - Marketing, auth, app and settings layouts under `resources/views/components/layouts`
+- **📊 Dashboard** - An authenticated `/dashboard` route to land on after login or signup
+- **✅ Form Validation** - Powered by VineJS with automatic error handling
+- **🌊 Flash Messages** - Success/error notifications built-in
+- **🛡️ Security First** - CSRF protection, Shield middleware, and secure session handling
 
-- Icon
-- ThemeToggle
-- Flash
-- ProjectCard
-- Pagination
-- EmptyState
-- StatCard
-- ProjectForm
-- SettingsForm
-- DeleteDialog
-- LoginForm
+### 🔧 Tech Stack
 
-Storybook та React UI runtime не входять у цільовий стек. Не втрачати самі компоненти: їхні шаблони, стани та стилі реалізувати через Edge, HTML, CSS і невеликий vanilla JS там, де потрібна інтерактивність.
+<table>
+  <tr>
+    <td><strong>Backend</strong></td>
+    <td>
+      <a href="https://adonisjs.com">AdonisJS 7.x</a> - Full-featured Node.js framework
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Templates</strong></td>
+    <td>
+      <a href="https://edgejs.dev">Edge.js</a> - Powerful, expressive templating engine
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Database</strong></td>
+    <td>
+      <a href="https://lucid.adonisjs.com">Lucid ORM</a> - SQL ORM with migrations (SQLite, PostgreSQL, MySQL, MSSQL)
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Auth</strong></td>
+    <td>
+      Session-based authentication with secure cookie storage
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Frontend</strong></td>
+    <td>
+      <a href="https://alpinejs.dev">Alpine.js</a> - Lightweight JavaScript for sprinkles of interactivity
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Icons</strong></td>
+    <td>
+      <a href="https://github.com/edge-js/edge-iconify">Lucide via edge-iconify</a> - Inline SVG icons with the <code>@svg('lucide:…')</code> tag
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Styling</strong></td>
+    <td>
+      Hand-written CSS built on semantic design tokens, with light and dark themes
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Build</strong></td>
+    <td>
+      <a href="https://vitejs.dev">Vite</a> - Lightning-fast HMR and optimized builds
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Validation</strong></td>
+    <td>
+      <a href="https://vinejs.dev">VineJS</a> - Type-safe schema validation
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Testing</strong></td>
+    <td>
+      <a href="https://japa.dev">Japa</a> - Delightful testing framework with browser testing support
+    </td>
+  </tr>
+  <tr>
+    <td><strong>TypeScript</strong></td>
+    <td>
+      Full TypeScript support with strict mode enabled
+    </td>
+  </tr>
+</table>
 
-### CSS
+---
 
-- Чистий CSS: без Tailwind, Sass/SCSS, Less, CSS-in-JS та UI framework.
-- Зберігати CSS custom properties, design tokens, теми та існуючу структуру стилів.
-- Використовувати `@layer` для контрольованого каскаду, якщо це узгоджується з поточною CSS-архітектурою.
-- Віддавати перевагу сучасним CSS можливостям: Grid, Flexbox, container queries, logical properties, `:has()`, `:focus-visible`, `color-mix()`, `clamp()` та нативним transitions.
-- Responsive layout має працювати без горизонтального overflow на мобільних екранах.
-- Зберігати доступність: семантичний HTML, клавіатурна навігація, видимий focus, правильні labels, reduced-motion та контраст.
-- Перед змінами HTML/CSS/client-side JS агент має виконувати workflow GoogleChrome Modern Web Guidance. Skill зафіксований у `skills-lock.json`; використовувати встановлений skill, а не вигадувати рекомендації.
-- Не додавати JS для поведінки, яку надійно забезпечує HTML/CSS.
+## 🚀 Quick Start
 
-## Сторінки та функціональність
-
-Зберегти всі поточні функції:
-
-### Публічна частина
-
-- `/` — головна сторінка: hero, статистика, вибрані проєкти.
-- `/projects` — список проєктів, пошук, теги та пагінація.
-- `/projects/:slug` — деталі проєкту та пов'язані проєкти.
-- `/github` — GitHub-профіль, репозиторії, мови та статистика.
-- `/about` — інформація про власника/сайт.
-- `/sitemap.xml`, `/robots.txt` — SEO.
-
-### Адмінка
-
-- `/admin/login` — авторизація.
-- `/admin` — dashboard, статистика, останні записи та активність.
-- `/admin/projects` — список і пошук.
-- `/admin/projects/new` — створення.
-- `/admin/projects/:id/edit` — редагування.
-- `/admin/settings` — налаштування сайту.
-- `/admin/activity` — журнал активності.
-
-Зберегти CRUD проєктів, завантаження/видалення обкладинок, налаштування сайту, тему, GitHub-інтеграцію, пагінацію та журнал дій.
-
-## Модель даних
-
-Відтворити SQLite-моделі через Lucid:
-
-- `Admin` — username та password hash.
-- `Project` — title, slug, description, URLs, image, tags, featured, active, sort order.
-- `Setting` — key/value налаштування.
-- `ActivityLog` — admin, action, entity type/id, description, timestamp.
-
-Схему створювати Lucid migrations. Усі зміни БД мають бути відтворювані з чистої бази.
-
-## Node.js та pnpm
-
-Node.js:
-```text
-26.14.0
-```
-
-Встановлення та перевірка:
-```bash
-nvm install
-nvm use
-node --version
-pnpm --version
-pnpm install
-```
-
-У `package.json` зберігати точний `packageManager` для pnpm та відповідний `engines.node`. Не використовувати npm, yarn, bun або corepack-команди замість pnpm.
-
-## Цільові команди
-
-Після міграції налаштувати кореневі pnpm scripts:
+### Create a New Project
 
 ```bash
-pnpm dev
-pnpm build
-pnpm start
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm migration:run
-pnpm migration:rollback
-pnpm db:seed
+npm init adonisjs@latest -- -K=hypermedia
 ```
 
-Команди мають викликати Adonis Ace та відповідні інструменти без Nx. Не залишати scripts, які запускають старі apps/api, apps/web, Prisma або Storybook.
+This command will:
 
-## Перевірка
+- Clone this starter kit
+- Install all dependencies
+- Set up your `.env` file
+- Generate your app encryption key
+- Configure your database
+- Configure authentication
+- Run migrations
 
-Після змін перевіряти:
+### Start Developing
 
-- встановлення залежностей через pnpm;
-- typecheck, lint, тести та production build;
-- запуск AdonisJS і health endpoint;
-- головну, список і деталі проєктів;
-- GitHub-сторінку та About;
-- login/logout, захищені admin routes;
-- project CRUD, image upload/delete;
-- settings, activity log, theme;
-- migration на чистій SQLite базі;
-- десктопний та mobile viewport 390×844;
-- світлу/темну тему, keyboard navigation, focus та відсутність горизонтального скролу.
+```bash
+# Run the development server with hot reload
+node ace serve --hmr
 
-Візуальну перевірку виконувати через Chrome DevTools MCP, якщо він доступний у середовищі.
+# Run tests
+node ace test
 
-## Старий стек
+# Type check your code
+npm run typecheck
 
-Nx, NestJS, Fastify як окремий API, Next.js, React, Prisma, Zod contracts, окремий api-client, Storybook та Nx workspace більше не є цільовою архітектурою. При міграції видалити їхні runtime dependencies, конфігурації, scripts та залишки workspace після перенесення функціональності.
+# Lint your code
+npm run lint
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+```
+
+Your app will be running at `http://localhost:3333`
+
+---
+
+## 🧱 Adding Pages
+
+The kit ships the building blocks for app pages, without shipping pages you would have to delete.
+
+| Piece                                              | What it does                                                                                   |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `resources/views/components/page.edge`             | Renders the page heading, description and actions.                                             |
+| `resources/views/components/section.edge`          | A group of content within a page, with an optional title. Stacked sections get a divider.      |
+| `resources/views/components/layouts/settings.edge` | The settings area: a heading, a sidebar of links and a card holding the current settings page. |
+| `nav` in `components/layouts/app.edge`             | The top-level navigation. Add an entry for every new area of your app.                         |
+
+### A single page
+
+Render the page inside the app layout and wrap its content in `@page`. The document title is set on the layout. Leave out the `@page` title when the page should not render a heading. Buttons or links for the page header go in the `actions` slot.
+
+```edge
+{{-- resources/views/pages/reports.edge --}}
+@layouts.app({ title: 'Reports' })
+  @page({ title: 'Reports', description: 'Monthly numbers at a glance.' })
+    @slot('actions')
+      @link({ route: 'reports.export', class: 'btn btn--secondary btn--sm' })
+        Export
+      @end
+    @end
+    …
+  @end
+@end
+```
+
+Register a route for it and add an entry to `nav` in `resources/views/components/layouts/app.edge` to link to it.
+
+To show content on a card, wrap it in `<div class="panel">`. The settings layout uses the same class for its content card.
+
+### Settings pages
+
+The settings layout is ready, it only needs pages. Start with a route group.
+
+```ts
+// start/routes.ts
+router
+  .group(() => {
+    router.on('/').render('pages/settings/profile').as('profile')
+    router.on('/security').render('pages/settings/security').as('security')
+  })
+  .prefix('/settings')
+  .as('settings')
+  .use(middleware.auth())
+```
+
+List the pages in `items` inside `resources/views/components/layouts/settings.edge`. The sidebar highlights the current one.
+
+```edge
+@let(items = [
+  { label: 'Profile', route: 'settings.profile', icon: 'lucide:user' },
+  { label: 'Security', route: 'settings.security', icon: 'lucide:shield' },
+])
+```
+
+Each page renders inside the settings layout, which renders the app layout for you.
+
+```edge
+{{-- resources/views/pages/settings/profile.edge --}}
+@layouts.settings({ title: 'Profile' })
+  @section({ title: 'Profile', description: 'This is how others will see you.' })
+    @field.root({ name: 'username' })
+      @!field.label({ text: 'Username' })
+      @!input.control()
+      <p class="field__hint">This is your public display name.</p>
+    @end
+  @end
+@end
+```
+
+Finally, add `{ label: 'Settings', route: 'settings.profile', icon: 'lucide:settings' }` to `nav` in the app layout. It stays active on every page under `/settings`.
+
+Need another area with a sidebar, like reports or admin? Copy `layouts/settings.edge`, change its heading and items. The `sidebar-layout` styles are shared.
+
+---
+
+## 📚 Learn More
+
+<table>
+  <tr>
+    <td>
+      <a href="https://docs.adonisjs.com"><strong>📖 Documentation</strong></a>
+      <br>
+      <span>Complete guide to AdonisJS</span>
+    </td>
+    <td>
+      <a href="https://edgejs.dev"><strong>🎨 Edge.js Docs</strong></a>
+      <br>
+      <span>Learn about the template engine</span>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <a href="https://lucid.adonisjs.com"><strong>💾 Lucid ORM</strong></a>
+      <br>
+      <span>Database queries and relationships</span>
+    </td>
+    <td>
+      <a href="https://vinejs.dev"><strong>✅ VineJS</strong></a>
+      <br>
+      <span>Schema validation guide</span>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🎨 Philosophy
+
+This starter kit embraces the **hypermedia-driven** approach to web development:
+
+- **Server-Side Rendering First** - Fast initial loads, SEO-friendly, works without JavaScript
+- **Progressive Enhancement** - Sprinkle interactivity where needed with Alpine.js
+- **Convention Over Configuration** - Sensible defaults, escape hatches when you need them
+- **Developer Experience** - Hot reload, TypeScript, great error messages
+- **Production Ready** - Security, validation, and testing built-in
+
+---
+
+## 🤝 Contributing
+
+This starter kit is maintained by the AdonisJS team. Found a bug or have a suggestion? [Open an issue](https://github.com/adonisjs/starter-kits/issues) or submit a pull request!
+
+---
+
+## 📄 License
+
+This starter kit is open-sourced software licensed under the [MIT license](LICENSE).
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ by the AdonisJS team</sub>
+</div>

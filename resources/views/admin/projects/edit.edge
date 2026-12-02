@@ -1,0 +1,83 @@
+@auth.layout('admin.auth-layout')({ title: 'Редагування проєкту # {project.id}' })
+  <div class="admin-form">
+    <form method="POST" action="/admin/projects/{project.id}" enctype="multipart/form-data">
+      {{ csrfField() }}
+      {{ methodField('PUT') }}
+
+      <div class="form-group">
+        <label for="title">Назва проєкту</label>
+        <input type="text" id="title" name="title" value="{project.title}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="slug">Slug</label>
+        <input type="text" id="slug" name="slug" value="{project.slug}" required />
+        <small>Унікальний ідентифікатор (тільки малі літери, цифри, дефіс)</small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Опис</label>
+        <textarea id="description" name="description" rows="3">{project.description || ''}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="url">URL проєкту</label>
+        <input type="url" id="url" name="url" value="{project.url || ''}" />
+      </div>
+
+      <div class="form-group">
+        <label for="repoUrl">GitHub репозиторій</label>
+        <input type="text" id="repoUrl" name="repoUrl" value="{project.repoUrl || ''}" />
+      </div>
+
+      <div class="form-group">
+        <label>Обкладинка</label>
+        @if(project.image)
+          <div class="preview">
+            <img src="/storage/uploads/{project.image}" alt="{project.title}" style="max-width: 200px; max-height: 150px; margin-bottom: 8px;" />
+            <small>Поточна обкладинка</small>
+          </div>
+        @endif
+        <input type="file" name="image" />
+        <small>Формати: png, jpeg, webp, gif, avif</small>
+        @if(project.image)
+          <small>Стисніть файл менше 5МБ</small>
+        @endif
+      </div>
+
+      <div class="form-group">
+        <label>Теги (через кому)</label>
+        <input type="text" name="tags" value="{project.tags || ''}" placeholder="tag1,tag2,tag3" />
+      </div>
+
+      <div class="form-group form-group--checkbox">
+        <label>
+          <input type="checkbox" name="featured" {project.featured ? 'checked' : '' } />
+          Вибірковий проєкт
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Активність</label>
+        <div class="form-check">
+          <input type="radio" id="isActiveYes" name="isActive" value="1" {project.isActive === 1 ? 'checked' : '' } />
+          <label for="isActiveYes">Так</label>
+        </div>
+        <div class="form-check">
+          <input type="radio" id="isActiveNo" name="isActive" value="0" {project.isActive === 0 ? 'checked' : '' } />
+          <label for="isActiveNo">Ні</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sortOrder">Порядок сортування</label>
+        <input type="number" id="sortOrder" name="sortOrder" value="{project.sortOrder || 0}" min="0" />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Оновити проєкт</button>
+        <a href="/admin/projects" class="btn btn--ghost">Скасувати</a>
+      </div>
+    </form>
+  </div>
+@end
