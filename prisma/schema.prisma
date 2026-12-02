@@ -1,0 +1,58 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../apps/api/src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Admin {
+  id           Int    @id @default(autoincrement())
+  username     String @unique
+  passwordHash String @map("password_hash")
+  createdAt    String @default(dbgenerated("CURRENT_TIMESTAMP")) @map("created_at")
+
+  @@map("admins")
+}
+
+model Project {
+  id          Int    @id @default(autoincrement())
+  title       String
+  slug        String @unique
+  description String @default("")
+  url         String @default("")
+  repoUrl     String @default("") @map("repo_url")
+  image       String @default("")
+  tags        String @default("")
+  featured    Int    @default(0)
+  isActive    Int    @default(1) @map("is_active")
+  sortOrder   Int    @default(0) @map("sort_order")
+  createdAt   String @default(dbgenerated("CURRENT_TIMESTAMP")) @map("created_at")
+  updatedAt   String @default(dbgenerated("CURRENT_TIMESTAMP")) @map("updated_at")
+
+  @@index([isActive], map: "idx_projects_active")
+  @@index([featured], map: "idx_projects_featured")
+  @@map("projects")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}
+
+model ActivityLog {
+  id        Int     @id @default(autoincrement())
+  actor     String  @default("")
+  action    String
+  entity    String  @default("")
+  entityId  Int?    @map("entity_id")
+  details   String  @default("")
+  createdAt String  @default(dbgenerated("CURRENT_TIMESTAMP")) @map("created_at")
+
+  @@index([createdAt], map: "idx_activity_created")
+  @@map("activity_log")
+}

@@ -1,0 +1,16 @@
+{
+  "name": "api-client",
+  "root": "libs/api-client",
+  "sourceRoot": "libs/api-client/src",
+  "projectType": "library",
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "options": {
+        "command": "tsc -p libs/api-client/tsconfig.json --noEmit",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

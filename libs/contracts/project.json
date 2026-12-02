@@ -1,0 +1,24 @@
+{
+  "name": "contracts",
+  "root": "libs/contracts",
+  "sourceRoot": "libs/contracts/src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/libs/contracts/dist"],
+      "options": {
+        "command": "tsc -p libs/contracts/tsconfig.build.json",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "tsc -p libs/contracts/tsconfig.json --noEmit",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

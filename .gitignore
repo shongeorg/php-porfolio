@@ -1,5 +1,13 @@
 node_modules/
 .agents/
+.nx/
+dist/
+coverage/
+pnpm-debug.log*
+storybook-static/
+apps/web/.next/
+apps/web/out/
+apps/api/src/generated/
 frontend/.svelte-kit/
 frontend/build/
 frontend2/.nuxt/
