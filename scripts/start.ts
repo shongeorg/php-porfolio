@@ -1,19 +1,23 @@
 import { joinPath } from "../backend/src/paths";
 
 const root = decodeURIComponent(new URL("../", import.meta.url).pathname).replace(/\/+$/, "");
-const frontend = joinPath(root, "frontend");
-const build = joinPath(frontend, "build", "index.js");
+const frontend = joinPath(root, "frontend2");
+const build = joinPath(frontend, ".output", "server", "index.mjs");
 
 if (!(await Bun.file(build).exists())) {
   throw new Error("Немає збірки фронтенду. Спочатку виконай: bun run build");
 }
 
+const apiUrl = Bun.env.API_URL ?? `http://localhost:${Bun.env.API_PORT ?? "3001"}`;
+const siteUrl = Bun.env.PUBLIC_URL ?? `http://localhost:${Bun.env.FRONTEND_PORT ?? "3000"}`;
 const env = {
   ...Bun.env,
-  API_URL: Bun.env.API_URL ?? `http://localhost:${Bun.env.API_PORT ?? "3001"}`,
-  BODY_SIZE_LIMIT: Bun.env.BODY_SIZE_LIMIT ?? "6M",
+  API_URL: apiUrl,
+  NUXT_API_URL: apiUrl,
+  NUXT_PUBLIC_SITE_URL: siteUrl,
   PORT: Bun.env.FRONTEND_PORT ?? "3000",
-  ORIGIN: Bun.env.PUBLIC_URL ?? `http://localhost:${Bun.env.FRONTEND_PORT ?? "3000"}`,
+  NITRO_PORT: Bun.env.FRONTEND_PORT ?? "3000",
+  ORIGIN: siteUrl,
 };
 
 const backend = Bun.spawn(["bun", "backend/src/index.ts"], {

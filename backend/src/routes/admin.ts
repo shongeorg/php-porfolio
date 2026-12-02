@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import type { Context, Hono } from "hono";
 import { currentAdmin } from "../auth";
 import { csrfVerify } from "../csrf";
 import { formFlag, formInt, formString, slugify, splitTags } from "../helpers";
@@ -77,98 +77,116 @@ function toInput(values: Record<string, unknown>, data: { title: string; descrip
   };
 }
 
-export const adminRoutes = new Elysia({ name: "admin-api", prefix: "/api/admin" })
-  .derive({ as: "scoped" }, ({ request }) => ({ admin: currentAdmin(request) }))
-  .get("/dashboard", ({ admin, set }) => {
-    if (!admin) return unauthorized(set);
+function queryOf(c: Context, defaultPerPage: number) {
+  return listQuery(defaultPerPage).parse(Object.fromEntries(new URL(c.req.url).searchParams));
+}
+
+export function registerAdminRoutes(app: Hono): void {
+  app.get("/api/admin/dashboard", (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
     const stats = projectStats();
     const activityCount = listActivity(1, 1).total;
     const latest = listProjects({ page: 1, perPage: 5, order: "newest" }).items.map(serializeAdminProject);
     const activity = recentActivity(5).map(serializeActivity);
-    return { stats: { ...stats, activity: activityCount }, latest, activity };
-  })
-  .get("/projects", ({ request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const query = listQuery(8).parse(Object.fromEntries(new URL(request.url).searchParams));
+    return c.json({ stats: { ...stats, activity: activityCount }, latest, activity });
+  });
+
+  app.get("/api/admin/projects", (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const query = queryOf(c, 8);
     const result = listProjects({ page: query.page, perPage: query.perPage, search: query.search });
-    return { items: result.items.map(serializeProject), meta: pageMeta(result), search: query.search };
-  })
-  .get("/projects/:id", ({ params, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const id = idOf(params.id);
-    if (!id) return notFound(set, "Невірний ідентифікатор.");
+    return c.json({ items: result.items.map(serializeProject), meta: pageMeta(result), search: query.search });
+  });
+
+  app.get("/api/admin/projects/:id", (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const id = idOf(c.req.param("id"));
+    if (!id) return notFound(c, "Невірний ідентифікатор.");
     const project = getProject(id);
-    if (!project) return notFound(set, "Проєкт не знайдено.");
-    return { project: serializeAdminProject(project) };
-  })
-  .post("/projects", async ({ request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const form = await readForm(request);
-    if (!csrfVerify(request, form.get("_csrf"))) return csrfFailed(set);
+    if (!project) return notFound(c, "Проєкт не знайдено.");
+    return c.json({ project: serializeAdminProject(project) });
+  });
+
+  app.post("/api/admin/projects", async (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const form = await readForm(c.req.raw);
+    if (!csrfVerify(c.req.raw, form.get("_csrf"))) return csrfFailed(c);
 
     const prepared = await prepareProject(form, null);
     if (prepared.errors.length || !prepared.parsed.success) {
       if (prepared.uploaded) deleteUpload(prepared.uploaded);
-      return unprocessable(set, prepared.errors, prepared.values);
+      return unprocessable(c, prepared.errors, prepared.values);
     }
 
     const data = prepared.parsed.data;
     const slug = uniqueSlug(slugify(String(prepared.values.slug || data.title || "project")), undefined);
     const project = createProject(toInput(prepared.values, data, slug));
     logActivity(admin.username, "Створення проєкту", "project", project.id, project.title);
-    return {
+    return c.json({
       project: serializeAdminProject(project),
       notice: `Проєкт «${project.title}» створено.`,
-    };
-  })
-  .post("/projects/:id", async ({ params, request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const id = idOf(params.id);
-    if (!id) return notFound(set, "Невірний ідентифікатор.");
-    const existing = getProject(id);
-    if (!existing) return notFound(set, "Проєкт не знайдено.");
+    });
+  });
 
-    const form = await readForm(request);
-    if (!csrfVerify(request, form.get("_csrf"))) return csrfFailed(set);
+  app.post("/api/admin/projects/:id", async (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const id = idOf(c.req.param("id"));
+    if (!id) return notFound(c, "Невірний ідентифікатор.");
+    const existing = getProject(id);
+    if (!existing) return notFound(c, "Проєкт не знайдено.");
+
+    const form = await readForm(c.req.raw);
+    if (!csrfVerify(c.req.raw, form.get("_csrf"))) return csrfFailed(c);
 
     const prepared = await prepareProject(form, existing);
     if (prepared.errors.length || !prepared.parsed.success) {
       if (prepared.uploaded) deleteUpload(prepared.uploaded);
-      return unprocessable(set, prepared.errors, prepared.values);
+      return unprocessable(c, prepared.errors, prepared.values);
     }
 
     const data = prepared.parsed.data;
     const slug = uniqueSlug(slugify(String(prepared.values.slug || data.title || "project")), id);
     const project = updateProject(id, toInput(prepared.values, data, slug));
-    if (!project) return notFound(set, "Проєкт не знайдено.");
+    if (!project) return notFound(c, "Проєкт не знайдено.");
     if (existing.image && existing.image !== project.image) deleteUpload(existing.image);
     logActivity(admin.username, "Редагування проєкту", "project", project.id, project.title);
-    return {
+    return c.json({
       project: serializeAdminProject(project),
       notice: `Проєкт «${project.title}» оновлено.`,
-    };
-  })
-  .post("/projects/:id/delete", async ({ params, request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const id = idOf(params.id);
-    if (!id) return notFound(set, "Невірний ідентифікатор.");
-    const form = await readForm(request);
-    if (!csrfVerify(request, form.get("_csrf"))) return csrfFailed(set);
+    });
+  });
+
+  app.post("/api/admin/projects/:id/delete", async (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const id = idOf(c.req.param("id"));
+    if (!id) return notFound(c, "Невірний ідентифікатор.");
+    const form = await readForm(c.req.raw);
+    if (!csrfVerify(c.req.raw, form.get("_csrf"))) return csrfFailed(c);
 
     const project = deleteProject(id);
-    if (!project) return notFound(set, "Проєкт уже видалено.");
+    if (!project) return notFound(c, "Проєкт уже видалено.");
     if (project.image) deleteUpload(project.image);
     logActivity(admin.username, "Видалення проєкту", "project", project.id, project.title);
-    return { notice: `Проєкт «${project.title}» видалено.` };
-  })
-  .get("/settings", ({ admin, set }) => {
-    if (!admin) return unauthorized(set);
-    return { values: settingMap() };
-  })
-  .post("/settings", async ({ request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const form = await readForm(request);
-    if (!csrfVerify(request, form.get("_csrf"))) return csrfFailed(set);
+    return c.json({ notice: `Проєкт «${project.title}» видалено.` });
+  });
+
+  app.get("/api/admin/settings", (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    return c.json({ values: settingMap() });
+  });
+
+  app.post("/api/admin/settings", async (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const form = await readForm(c.req.raw);
+    if (!csrfVerify(c.req.raw, form.get("_csrf"))) return csrfFailed(c);
 
     const current = settingMap();
     const values: Record<string, string> = { ...current };
@@ -188,15 +206,18 @@ export const adminRoutes = new Elysia({ name: "admin-api", prefix: "/api/admin" 
     values.theme = formString(form, "theme", current.theme ?? "system");
 
     const parsed = settingsSchema.safeParse(values);
-    if (!parsed.success) return unprocessable(set, zodErrors(parsed.error), values);
+    if (!parsed.success) return unprocessable(c, zodErrors(parsed.error), values);
 
     for (const [key, value] of Object.entries(parsed.data)) settingSet(key, String(value));
     logActivity(admin.username, "Оновлення налаштувань", "settings", null, "налаштування сайту");
-    return { values: parsed.data, notice: "Налаштування збережено." };
-  })
-  .get("/activity", ({ request, admin, set }) => {
-    if (!admin) return unauthorized(set);
-    const query = listQuery(15).parse(Object.fromEntries(new URL(request.url).searchParams));
-    const result = listActivity(query.page, query.perPage);
-    return { items: result.items.map(serializeActivity), meta: pageMeta(result) };
+    return c.json({ values: parsed.data, notice: "Налаштування збережено." });
   });
+
+  app.get("/api/admin/activity", (c) => {
+    const admin = currentAdmin(c.req.raw);
+    if (!admin) return unauthorized(c);
+    const query = queryOf(c, 15);
+    const result = listActivity(query.page, query.perPage);
+    return c.json({ items: result.items.map(serializeActivity), meta: pageMeta(result) });
+  });
+}

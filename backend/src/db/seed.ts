@@ -49,8 +49,8 @@ CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_log(created_at);
 
 const DEFAULT_SETTINGS: Record<string, string> = {
   site_title: "Bun Portfolio",
-  site_tagline: "Портфоліо на Elysia + SvelteKit",
-  site_description: "Навчальний портфоліо-сайт на Elysia, Drizzle ORM, SQLite та SvelteKit.",
+  site_tagline: "Портфоліо на Hono + Nuxt",
+  site_description: "Навчальний портфоліо-сайт на Hono, Drizzle ORM, SQLite та Nuxt.",
   owner_name: "Олександр",
   owner_role: "Full-stack розробник",
   about_text:
@@ -67,10 +67,10 @@ const SEED_PROJECTS = [
     title: "Bun Portfolio",
     slug: "bun-portfolio",
     description:
-      "Цей сайт: Elysia API, Drizzle ORM, SQLite, JWT-сесії та серверний рендеринг SvelteKit.",
+      "Цей сайт: Hono API, Drizzle ORM, SQLite, JWT-сесії та серверний рендеринг Nuxt.",
     url: "https://bun.com",
     repoUrl: "https://github.com/oven-sh/bun",
-    tags: "Elysia,SvelteKit,TypeScript,SQLite",
+    tags: "Hono,Nuxt,TypeScript,SQLite",
     featured: 1,
     sortOrder: 1,
   },
@@ -110,7 +110,7 @@ const SEED_PROJECTS = [
     description: "REST API з пагінацією, пошуком і токен-авторизацією.",
     url: "",
     repoUrl: "",
-    tags: "Elysia,REST,JWT",
+    tags: "Hono,REST,JWT",
     featured: 0,
     sortOrder: 5,
   },

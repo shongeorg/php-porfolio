@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import type { Hono } from "hono";
 import { getGithubBundle } from "../github";
 import { splitTags } from "../helpers";
 import { getProjectBySlug, listProjects, projectStats, projectTags, type ProjectListOptions } from "../models/project";
@@ -25,17 +25,20 @@ function relatedProjects(project: ProjectRow): ProjectRow[] {
   return related.slice(0, 3);
 }
 
-export const publicRoutes = new Elysia({ name: "public-api", prefix: "/api" })
-  .get("/health", () => ({
+export function registerPublicRoutes(app: Hono): void {
+  app.get("/api/health", (c) => c.json({
     status: "ok",
     runtime: `Bun ${Bun.version}`,
-    elysia: "1.4",
+    hono: "4.13",
     time: new Date().toISOString(),
-  }))
-  .get("/settings", () => settingMap())
-  .get("/stats", () => projectStats())
-  .get("/projects", ({ request }) => {
-    const query = parseList(request, 9);
+  }));
+
+  app.get("/api/settings", (c) => c.json(settingMap()));
+
+  app.get("/api/stats", (c) => c.json(projectStats()));
+
+  app.get("/api/projects", (c) => {
+    const query = parseList(c.req.raw, 9);
     const options: ProjectListOptions = {
       page: query.page,
       perPage: query.perPage,
@@ -46,37 +49,40 @@ export const publicRoutes = new Elysia({ name: "public-api", prefix: "/api" })
       order: query.order,
     };
     const result = listProjects(options);
-    return {
+    return c.json({
       data: result.items.map(serializeProject),
       tags: projectTags(),
       meta: {
         ...pageMeta(result),
         filters: { search: query.search, tag: query.tag, featured: query.featured === "1" },
       },
-    };
-  })
-  .get("/projects/:slug", ({ params, set }) => {
-    const project = getProjectBySlug(params.slug);
+    });
+  });
+
+  app.get("/api/projects/:slug", (c) => {
+    const project = getProjectBySlug(c.req.param("slug"));
     if (!project || project.isActive !== 1) {
-      set.status = 404;
-      return { error: "not_found", message: "Проєкт не знайдено." };
+      return c.json({ error: "not_found", message: "Проєкт не знайдено." }, 404);
     }
-    return { data: serializeProject(project), related: relatedProjects(project).map(serializeProject) };
-  })
-  .get("/github", async ({ request, set }) => {
-    const query = parseList(request, 6);
+    return c.json({
+      data: serializeProject(project),
+      related: relatedProjects(project).map(serializeProject),
+    });
+  });
+
+  app.get("/api/github", async (c) => {
+    const query = parseList(c.req.raw, 6);
     const username = settingGet("github_username", "");
     const bundle = await getGithubBundle(username);
     if (!bundle?.user) {
-      set.status = 502;
-      return { error: "github_unavailable", message: "Не вдалося отримати дані GitHub.", username };
+      return c.json({ error: "github_unavailable", message: "Не вдалося отримати дані GitHub.", username }, 502);
     }
     const page = Math.min(query.page, Math.max(1, Math.ceil(bundle.repos.length / query.perPage)));
     const start = (page - 1) * query.perPage;
     const repos = bundle.repos.slice(start, start + query.perPage);
     const total = bundle.repos.length;
     const totalPages = Math.max(1, Math.ceil(total / query.perPage));
-    return {
+    return c.json({
       data: {
         user: bundle.user,
         repos: repos.map((repo) => ({
@@ -121,5 +127,6 @@ export const publicRoutes = new Elysia({ name: "public-api", prefix: "/api" })
         fetchedAt: new Date(bundle.fetchedAt).toISOString(),
         stale: bundle.stale,
       },
-    };
+    });
   });
+}

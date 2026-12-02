@@ -1,4 +1,4 @@
-type SetLike = { status?: number | string };
+import type { Context } from "hono";
 
 export async function readForm(request: Request): Promise<FormData> {
   const type = request.headers.get("content-type") ?? "";
@@ -16,30 +16,22 @@ export async function readForm(request: Request): Promise<FormData> {
   return (await request.formData()) as unknown as FormData;
 }
 
-export function setStatus(set: SetLike, code: number): void {
-  set.status = code;
+export function unauthorized(c: Context): Response {
+  return c.json({ error: "unauthorized", message: "Потрібен вхід до адмінки." }, 401);
 }
 
-export function unauthorized(set: SetLike): { error: string; message: string } {
-  set.status = 401;
-  return { error: "unauthorized", message: "Потрібен вхід до адмінки." };
+export function csrfFailed(c: Context): Response {
+  return c.json({ error: "csrf", message: "Сесія форми застаріла. Онови сторінку й спробуй ще раз." }, 403);
 }
 
-export function csrfFailed(set: SetLike): { error: string; message: string } {
-  set.status = 403;
-  return { error: "csrf", message: "Сесія форми застаріла. Онови сторінку й спробуй ще раз." };
-}
-
-export function notFound(set: SetLike, message: string): { error: string; message: string } {
-  set.status = 404;
-  return { error: "not_found", message };
+export function notFound(c: Context, message: string): Response {
+  return c.json({ error: "not_found", message }, 404);
 }
 
 export function unprocessable(
-  set: SetLike,
+  c: Context,
   errors: string[],
   values: Record<string, unknown>,
-): { error: string; message: string; errors: string[]; values: Record<string, unknown> } {
-  set.status = 422;
-  return { error: "validation", message: "Перевір форму.", errors, values };
+): Response {
+  return c.json({ error: "validation", message: "Перевір форму.", errors, values }, 422);
 }

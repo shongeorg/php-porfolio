@@ -1,33 +1,36 @@
 # Bun Portfolio
 
-Портфоліо-сайт, переписаний з PHP на **Elysia + Drizzle ORM + Zod** (API) та
-**SvelteKit із серверним рендерингом** (фронтенд). Runtime — **Bun 1.4+**,
-база — **SQLite**.
+Портфоліо-сайт: **Hono + Drizzle ORM + Zod** на бекенді та **Nuxt 4 (Vue 3) із
+серверним рендерингом** на фронтенді. Runtime — **Bun 1.4+**, база — **SQLite**.
+Старіший SvelteKit-клієнт залишено в `frontend/` як довідковий, робочий
+фронтенд — `frontend2/`.
 
 ## Стек
 
 | Шар | Рішення |
 |-----|---------|
-| Runtime | Bun 1.4+ |
-| API | Elysia + офіційні плагіни (`cors`, `openapi`, `server-timing`, `static`) |
+| Runtime | Bun 1.4+, без Node.js-специфічних API |
+| API | Hono 4 + `hono/bun` (`serveStatic`), `hono/cors`, `hono/timing`, `hono/body-limit` |
 | Валідація | Zod |
 | ORM | Drizzle ORM + `bun:sqlite` |
-| Фронтенд | SvelteKit 2 + Svelte 5, SSR, адаптер `adapter-node` |
+| Документація | власний OpenAPI 3.1-специфікатор на `/api/openapi` |
+| Фронтенд | Nuxt 4.7 + Vue 3.5, SSR, Nitro preset `bun` |
 | Сесії | власний JWT (HS256) на `Bun.CryptoHasher` |
 | Паролі | `Bun.password` (argon2id) |
 | CSRF | `Bun.CSRF`, прив'язаний до `jti` сесії |
 | Файли | `Bun.file`, `Bun.write`, `BunFile.delete()` |
 | Стилі | BEM + CSS-змінні, світла/темна тема |
 
-Код застосунку не використовує `node:*` та не рендерить HTML на бекенді:
-API віддає JSON, сторінки рендерить SvelteKit на сервері.
+Код застосунку не використовує `node:*` і не рендерить HTML на бекенді:
+Hono віддає JSON та статичні завантаження, сторінки рендерить Nuxt на сервері.
 
 ## Структура
 
 ```text
 backend/
 ├── src/
-│   ├── index.ts              Elysia, плагіни, обробник помилок
+│   ├── index.ts              Hono-застосунок, middleware, Bun.serve-експорт
+│   ├── openapi.ts            OpenAPI 3.1-специфікатор
 │   ├── config.ts             .env, шляхи, константи
 │   ├── auth.ts               JWT-сесія, currentAdmin
 │   ├── jwt.ts                власний HS256 JWT
@@ -37,7 +40,7 @@ backend/
 │   ├── github.ts             GitHub API + файловий кеш
 │   ├── uploads.ts            збереження/видалення зображень
 │   ├── helpers.ts            slugify, теги, form-хелпери
-│   ├── logger.ts             логування запитів
+│   ├── logger.ts             Hono-middleware логування
 │   ├── paths.ts              joinPath без node:path
 │   ├── db/                   client, schema, seed
 │   ├── models/               admin, project, setting, activity
@@ -46,22 +49,30 @@ backend/
 ├── package.json
 └── tsconfig.json
 
-frontend/
-├── src/
-│   ├── app.html              %theme_attr% / %accent%
-│   ├── hooks.server.ts       SSR-тема та акцент із налаштувань
-│   ├── lib/components/       Icon, Seo, ProjectCard, Pagination, ProjectForm…
-│   ├── lib/server/           api.ts (cookie-forwarding), proxy.ts
-│   ├── lib/                  format.ts, types.ts
-│   └── routes/               публічні сторінки, адмінка, API-проксі
-├── static/                   style.css, favicon.svg
-├── svelte.config.js
-├── vite.config.ts
+frontend2/
+├── app/
+│   ├── app.vue               шапка, навігація, тема, футер
+│   ├── error.vue             сторінка помилки
+│   ├── components/           Icon, ProjectCard, Pagination, ProjectForm…
+│   ├── composables/          api.ts (SSR + cookie), seo.ts
+│   ├── middleware/           admin.ts (guard адмінки)
+│   ├── pages/                публічні сторінки та адмінка
+│   ├── utils/                format.ts, types.ts
+│   └── assets/css/           style.css
+├── server/
+│   ├── api/                  проксі API, вхід/вихід, CSRF-мутації
+│   ├── routes/               uploads, sitemap.xml, robots.txt
+│   └── utils/backend.ts      виклики Hono з cookie
+├── public/                   favicon.svg
+├── nuxt.config.ts
+├── tsconfig.json
 └── package.json
 
+frontend/                    старий SvelteKit-клієнт (не використовується)
+
 scripts/
-├── dev.ts                    backend + frontend у режимі розробки
-└── start.ts                  production-запуск зі збірки
+├── dev.ts                    backend + Nuxt у режимі розробки
+└── start.ts                  production-запуск зі збірки Nuxt
 
 storage/                      sqlite, uploads/, cache/ (ігнорується git)
 ```
@@ -71,16 +82,24 @@ storage/                      sqlite, uploads/, cache/ (ігнорується g
 ```bash
 bun install
 
-bun run dev        # backend :3001 + frontend :3000
+bun run dev        # backend :3001 + Nuxt :3000
 bun run seed       # перевірити/досіяти базу
-bun run typecheck  # tsc для backend + svelte-check для frontend
+bun run typecheck  # tsc для backend + vue-tsc для frontend2
 
-bun run build      # збірка SvelteKit
-bun run start      # backend + зібраний frontend
+bun run build      # збірка Nuxt (.output)
+bun run start      # backend + зібраний Nuxt
+```
+
+Окремі частини:
+
+```bash
+bun run dev:backend
+bun run dev:nuxt
+bun run check:svelte   # перевірка старого SvelteKit-клієнта
 ```
 
 Публічна адреса — `http://localhost:3000`, API — `http://localhost:3001`.
-SvelteKit проксіює `/api/*` та `/uploads/*` на бекенд, тому клієнт бачить лише
+Nuxt-сервер проксіює `/api/*` та `/uploads/*` на Hono, тому браузер бачить лише
 один origin.
 
 ### Демо-доступ
@@ -110,12 +129,13 @@ ADMIN_PASSWORD=admin
 GITHUB_USERNAME=octocat
 ```
 
-`BODY_SIZE_LIMIT=6M` виставляється скриптами запуску, щоб SvelteKit пропускав
-завантаження до 5 МБ. `CORS_ORIGINS` за замовчуванням береться з `PUBLIC_URL`.
+Nuxt отримує `apiUrl` через `runtimeConfig` (`API_URL`), а `PUBLIC_URL`
+використовує для canonical-посилань. `CORS_ORIGINS` за замовчуванням береться з
+`PUBLIC_URL`; ліміт тіла запиту на бекенді — 5 МБ + запас.
 
 ## Маршрути
 
-### Сторінки SvelteKit (SSR)
+### Сторінки Nuxt (SSR)
 
 | Метод | Шлях | Опис |
 |-------|------|------|
@@ -124,31 +144,35 @@ GITHUB_USERNAME=octocat
 | GET | `/projects/:slug` | Деталі проєкту + схожі |
 | GET | `/github` | GitHub-профіль, репозиторії, пагінація |
 | GET | `/about` | Про мене, стек, контакти |
-| POST | `/theme` | Перемикання теми (cookie `theme`) |
+| POST | `/api/theme` | Перемикання теми (cookie `theme`) |
 | GET | `/sitemap.xml` | Динамічна карта сайту |
 | GET | `/robots.txt` | robots.txt |
-| GET | `/api/*` | Проксі на Elysia |
+| GET | `/api/*` | Проксі на Hono |
 | GET | `/uploads/*` | Проксі завантажень |
 
 ### Адмінка (JWT cookie)
 
 | Метод | Шлях | Опис |
 |-------|------|------|
-| GET/POST | `/admin/login` | Вхід |
-| POST | `/admin/logout` | Вихід (CSRF) |
+| GET | `/admin/login` | Вхід |
+| POST | `/api/auth/login` | Вхід, Nuxt виставляє cookie `session` |
+| POST | `/api/auth/logout` | Вихід (CSRF) |
 | GET | `/admin` | Дашборд |
 | GET | `/admin/projects` | Проєкти: пошук і пагінація |
-| GET/POST | `/admin/projects/new` | Створення + завантаження зображення |
-| GET/POST | `/admin/projects/:id/edit` | Редагування |
-| POST | `/admin/projects/:id/delete` | Видалення (CSRF) |
-| GET/POST | `/admin/settings` | Налаштування сайту |
+| GET | `/admin/projects/new` | Форма створення |
+| GET | `/admin/projects/:id/edit` | Форма редагування |
+| POST | `/api/admin/projects` | Створення + завантаження зображення |
+| POST | `/api/admin/projects/:id` | Оновлення |
+| POST | `/api/admin/projects/:id/delete` | Видалення (CSRF) |
+| GET | `/admin/settings` | Налаштування сайту |
+| POST | `/api/admin/settings` | Збереження налаштувань |
 | GET | `/admin/activity` | Журнал дій із пагінацією |
 
-### JSON API (Elysia, порт 3001)
+### JSON API (Hono, порт 3001)
 
 | Метод | Шлях | Опис |
 |-------|------|------|
-| GET | `/api/health` | Статус, runtime, OpenAPI |
+| GET | `/api/health` | Статус, runtime, версія Hono |
 | GET | `/api/settings` | Публічні налаштування |
 | GET | `/api/stats` | Лічильники проєктів |
 | GET | `/api/projects?page=1&perPage=9&search=&tag=&featured=` | Пагінований список |
@@ -159,7 +183,7 @@ GITHUB_USERNAME=octocat
 | POST | `/api/auth/logout` | Вихід (CSRF) |
 | POST | `/api/theme` | Зміна теми (CSRF) |
 | GET/POST | `/api/admin/*` | Дашборд, CRUD, налаштування, журнал |
-| GET | `/api/openapi` | OpenAPI-документація |
+| GET | `/api/openapi` | OpenAPI 3.1-документація |
 
 Приклад відповіді списку:
 
@@ -181,15 +205,16 @@ GITHUB_USERNAME=octocat
 
 ## Як працює авторизація
 
-1. SvelteKit рендерить сторінку й бере сесію з `GET /api/session`, передаючи
-   cookie далі.
+1. Nuxt рендерить сторінку й бере сесію з `GET /api/session`, передаючи cookie
+   далі через `useRequestHeaders(["cookie"])`.
 2. `POST /api/auth/login` перевіряє Zod-схему, CSRF і пароль, після чого
    повертає JWT у JSON.
-3. SvelteKit сам виставляє `httpOnly` cookie `session` і робить редірект.
+3. Nuxt server route виставляє `httpOnly` cookie `session` і повертає шлях для
+   редіректу.
 4. Кожен наступний SSR-запит і кожна дія передають cookie на бекенд.
 5. CSRF-токен генерується для `jti` сесії; для гостей — для `guest`.
 
-Бекенд не виставляє cookie самостійно — це робить SvelteKit.
+Hono не виставляє cookie самостійно — це робить Nuxt у `server/api/auth/*`.
 
 ## База даних
 
@@ -204,7 +229,7 @@ SQLite-файл за замовчуванням: `storage/portfolio.sqlite` (і�
 
 Схема описана в `backend/src/db/schema.ts` (Drizzle). Ініціалізація виконується
 через `CREATE TABLE IF NOT EXISTS` в `backend/src/db/seed.ts`, сіди — ідемпотентні.
-Існуюча база з попередньої версії сумісна.
+Існуюча база з попередніх версій сумісна.
 
 ## Пагінація
 
@@ -223,7 +248,8 @@ SQLite-файл за замовчуванням: `storage/portfolio.sqlite` (і�
 - Токен містить `sub`, `username`, `jti`, `iat`, `exp`; живе в `httpOnly` cookie.
 - Паролі хешуються `Bun.password.hash(..., { algorithm: "argon2id" })`.
 - Усі POST-мутації перевіряють CSRF-токен `Bun.CSRF`, прив'язаний до `jti` сесії.
-- SvelteKit екранує текст автоматично; HTML-рядки не збираються вручну.
+- Vue екранує текст автоматично; `v-html` використовується лише для власних SVG.
+- Посилання користувача проходять через `safeHref`.
 - Завантаження обмежені 5 МБ і типами PNG/JPEG/WebP/GIF/AVIF, імена — UUIDv7.
 - Видалення проєкту прибирає файл зображення.
 
@@ -234,8 +260,8 @@ SQLite-файл за замовчуванням: `storage/portfolio.sqlite` (і�
 ## Теми та CSS
 
 Тема зберігається в cookie `theme` (`system`, `light`, `dark`) і перемикається
-формою без клієнтського JS. `hooks.server.ts` підставляє `data-theme` та
-`--accent` ще до першого рендеру, тому немає миготіння.
+формою без клієнтського JS. `app.vue` підставляє `data-theme` та `--accent` у
+`<html>` ще до першого рендеру, тому немає миготіння.
 
 CSS використовує `color-scheme`, `prefers-color-scheme`, CSS-змінні,
 `color-mix()`, `clamp()`, container queries, нативний `<dialog>` для
@@ -253,10 +279,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/admin
 ```
 
 У репозиторії налаштований Chrome DevTools MCP (`opencode.json`), яким
-перевірялися десктопний і мобільний рендер, відсутність горизонтального скролу,
+перевіряються десктопний і мобільний рендер, відсутність горизонтального скролу,
 світла/темна тема, нативний `<dialog>`, вхід, CRUD і журнал дій.
 
 ## Статус
 
-Переписування виконано на гілці `dev-elysia`. Гілки `main` і `dev-bun` з
-попередніми версіями не змінювалися.
+Переписування на Hono + Nuxt виконано на гілці `dev-hono`. Гілки `main`,
+`dev-bun` і `dev-elysia` з попередніми версіями не змінювалися.

@@ -1,9 +1,9 @@
 import { joinPath } from "../backend/src/paths";
 
 const root = decodeURIComponent(new URL("../", import.meta.url).pathname).replace(/\/+$/, "");
-const frontend = joinPath(root, "frontend");
+const frontend = joinPath(root, "frontend2");
 const frontendPort = Bun.env.FRONTEND_PORT ?? "3000";
-const env = { ...Bun.env, API_URL: Bun.env.API_URL ?? `http://localhost:${Bun.env.API_PORT ?? "3001"}`, BODY_SIZE_LIMIT: Bun.env.BODY_SIZE_LIMIT ?? "6M" };
+const env = { ...Bun.env, API_URL: Bun.env.API_URL ?? `http://localhost:${Bun.env.API_PORT ?? "3001"}` };
 
 const backend = Bun.spawn(["bun", "--watch", "backend/src/index.ts"], {
   cwd: root,
