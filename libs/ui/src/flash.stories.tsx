@@ -10,7 +10,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Success: Story = { args: { notice: "Проєкт «Bun Portfolio» оновлено." } };
+export const Success: Story = { args: { notice: "Проєкт «Portfolio» оновлено." } };
 
 export const Error: Story = { args: { error: "Невірний логін або пароль." } };
 

@@ -6,7 +6,7 @@ const meta = {
   component: DeleteDialog,
   args: {
     id: 1,
-    title: "Bun Portfolio",
+    title: "Portfolio",
     csrf: "csrf.demo",
     action: async () => ({}),
   },

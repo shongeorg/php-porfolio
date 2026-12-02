@@ -152,7 +152,7 @@ export function ProjectForm({ values, csrf = "", editing = null, action }: Proje
             <input
               id="tags"
               name="tags"
-              placeholder="TypeScript, Bun, SQLite"
+              placeholder="TypeScript, NestJS, SQLite"
               maxLength={300}
               value={localValues.tags}
               onChange={(event) => update("tags", event.target.value)}

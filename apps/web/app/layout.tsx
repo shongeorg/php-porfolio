@@ -83,10 +83,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="wrap site-header__inner">
             <a className="brand" href="/">
               <span className="brand__mark" aria-hidden="true">
-                B
+                P
               </span>
               <span className="brand__text">
-                <strong>{settings.site_title ?? "Bun Portfolio"}</strong>
+                <strong>{settings.site_title ?? "Portfolio"}</strong>
                 <small>{settings.owner_role ?? "Розробник"}</small>
               </span>
             </a>
@@ -160,7 +160,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <footer className="site-footer">
           <div className="wrap site-footer__inner">
             <div className="site-footer__brand">
-              <strong>{settings.site_title ?? "Bun Portfolio"}</strong>
+              <strong>{settings.site_title ?? "Portfolio"}</strong>
               <p>{settings.site_tagline ?? ""}</p>
             </div>
             <div className="site-footer__links">

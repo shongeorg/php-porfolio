@@ -1,5 +1,5 @@
 {
-  "name": "php-porfolio",
+  "name": "portfolio",
   "version": "5.0.0",
   "private": true,
   "license": "MIT",
@@ -14,8 +14,6 @@
     "build": "nx run-many -t build -p api web",
     "start": "nx run-many -t start -p api web --parallel=2",
     "typecheck": "nx run-many -t typecheck",
-    "lint": "nx run-many -t lint",
-    "test": "nx run-many -t test",
     "storybook": "nx storybook ui",
     "build-storybook": "nx build-storybook ui",
     "prisma:generate": "prisma generate",

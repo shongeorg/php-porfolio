@@ -1,120 +1,81 @@
-# Bun Portfolio
+# Portfolio — Nx + NestJS + Next.js + Storybook
 
-Портфоліо-сайт: **Hono + Drizzle ORM + Zod** на бекенді та **Nuxt 4 (Vue 3) із
-серверним рендерингом** на фронтенді. Runtime — **Bun 1.4+**, база — **SQLite**.
-Старіший SvelteKit-клієнт залишено в `frontend/` як довідковий, робочий
-фронтенд — `frontend2/`.
+Портфоліо-сайт як монорепозиторій **Nx**: JSON API на **NestJS** (Fastify),
+SSR-клієнт на **Next.js** (App Router), спільні типізовані бібліотеки та
+UI-компоненти з **Storybook**. Дані — **SQLite** через **Prisma ORM**.
 
 ## Стек
 
-| Шар | Рішення |
-|-----|---------|
-| Runtime | Bun 1.4+, без Node.js-специфічних API |
-| API | Hono 4 + `hono/bun` (`serveStatic`), `hono/cors`, `hono/timing`, `hono/body-limit` |
-| Валідація | Zod |
-| ORM | Drizzle ORM + `bun:sqlite` |
-| Документація | власний OpenAPI 3.1-специфікатор на `/api/openapi` |
-| Фронтенд | Nuxt 4.7 + Vue 3.5, SSR, Nitro preset `bun` |
-| Сесії | власний JWT (HS256) на `Bun.CryptoHasher` |
-| Паролі | `Bun.password` (argon2id) |
-| CSRF | `Bun.CSRF`, прив'язаний до `jti` сесії |
-| Файли | `Bun.file`, `Bun.write`, `BunFile.delete()` |
-| Стилі | BEM + CSS-змінні, світла/темна тема |
-
-Код застосунку не використовує `node:*` і не рендерить HTML на бекенді:
-Hono віддає JSON та статичні завантаження, сторінки рендерить Nuxt на сервері.
+| Шар | Технології |
+|-----|------------|
+| Монорепозиторій | Nx 24, pnpm 12, Node.js 24 |
+| API | NestJS 12 + Fastify, `@nestjs/swagger` |
+| ORM / БД | Prisma 7 + `better-sqlite3` (SQLite) |
+| Валідація / контракти | Zod 4, спільні типи `@portfolio/contracts` |
+| Клієнт | Next.js 16 (App Router), React 19, Server Actions |
+| UI / документація | Storybook 10 (`@storybook/react-vite`), a11y addon |
+| Мова | TypeScript 6 |
 
 ## Структура
 
 ```text
-backend/
-├── src/
-│   ├── index.ts              Hono-застосунок, middleware, Bun.serve-експорт
-│   ├── openapi.ts            OpenAPI 3.1-специфікатор
-│   ├── config.ts             .env, шляхи, константи
-│   ├── auth.ts               JWT-сесія, currentAdmin
-│   ├── jwt.ts                власний HS256 JWT
-│   ├── csrf.ts               Bun.CSRF-обгортка
-│   ├── schemas.ts            Zod-схеми запитів і форм
-│   ├── theme.ts              system/light/dark
-│   ├── github.ts             GitHub API + файловий кеш
-│   ├── uploads.ts            збереження/видалення зображень
-│   ├── helpers.ts            slugify, теги, form-хелпери
-│   ├── logger.ts             Hono-middleware логування
-│   ├── paths.ts              joinPath без node:path
-│   ├── db/                   client, schema, seed
-│   ├── models/               admin, project, setting, activity
-│   └── routes/               public, session, admin, http, serialize
-├── drizzle.config.ts
-├── package.json
-└── tsconfig.json
+apps/
+├── api/                     NestJS + Fastify
+│   └── src/
+│       ├── main.ts          bootstrap, CORS, cookie, multipart, static, Swagger
+│       ├── app.module.ts    модулі та провайдери
+│       ├── config.ts        .env, storage, ліміти
+│       ├── public/          публічні GET-маршрути
+│       ├── auth/            логін, логаут, сесія, тема
+│       ├── admin/           захищений CRUD, налаштування, журнал
+│       ├── projects/        вибірка, пагінація, серіалізація
+│       ├── settings/        key/value налаштування
+│       ├── activity/        журнал дій
+│       ├── github/          GitHub API + файловий кеш
+│       ├── uploads/         збереження зображень
+│       ├── common/          JWT, сесія, CSRF, помилки, хелпери
+│       ├── prisma/          PrismaService
+│       └── generated/       згенерований Prisma Client (gitignored)
+└── web/                     Next.js App Router
+    ├── app/
+    │   ├── page.tsx         головна
+    │   ├── projects/        список + деталі
+    │   ├── github/          живий GitHub
+    │   ├── about/           про проєкт
+    │   ├── admin/           login + захищена адмінка
+    │   ├── actions.ts       Server Actions для мутацій
+    │   ├── api/[...path]/   проксі на Nest API
+    │   └── uploads/[...path] проксі завантажень
+    ├── lib/                 env, server-api, site, seo, proxy
+    ├── proxy.ts             Next 16 proxy (x-pathname)
+    └── next.config.ts
 
-frontend2/
-├── app/
-│   ├── app.vue               шапка, навігація, тема, футер
-│   ├── error.vue             сторінка помилки
-│   ├── components/           Icon, ProjectCard, Pagination, ProjectForm…
-│   ├── composables/          api.ts (SSR + cookie), seo.ts
-│   ├── middleware/           admin.ts (guard адмінки)
-│   ├── pages/                публічні сторінки та адмінка
-│   ├── utils/                format.ts, types.ts
-│   └── assets/css/           style.css
-├── server/
-│   ├── api/                  проксі API, вхід/вихід, CSRF-мутації
-│   ├── routes/               uploads, sitemap.xml, robots.txt
-│   └── utils/backend.ts      виклики Hono з cookie
-├── public/                   favicon.svg
-├── nuxt.config.ts
-├── tsconfig.json
-└── package.json
+libs/
+├── contracts/               Zod-схеми + DTO (спільні для API й web)
+├── api-client/              типізований fetch-клієнт
+├── ui/                      React-компоненти + *.stories.tsx
+│   └── .storybook/          конфігурація Storybook
+└── utils/                   форматери, safeHref, query-хелпери
 
-frontend/                    старий SvelteKit-клієнт (не використовується)
+prisma/
+└── schema.prisma            Admin, Project, Setting, ActivityLog
 
-scripts/
-├── dev.ts                    backend + Nuxt у режимі розробки
-└── start.ts                  production-запуск зі збірки Nuxt
-
-storage/                      sqlite, uploads/, cache/ (ігнорується git)
+storage/                     SQLite, uploads/, cache/ (gitignored)
 ```
 
-## Запуск
+## Вимоги
+
+- Node.js **24.15+ < 25** (`.nvmrc` — 24.22.1)
+- pnpm **12.25.1** (через `corepack`)
 
 ```bash
-bun install
-
-bun run dev        # backend :3001 + Nuxt :3000
-bun run seed       # перевірити/досіяти базу
-bun run typecheck  # tsc для backend + vue-tsc для frontend2
-
-bun run build      # збірка Nuxt (.output)
-bun run start      # backend + зібраний Nuxt
+corepack enable
+corepack pnpm install
 ```
 
-Окремі частини:
+## Налаштування
 
-```bash
-bun run dev:backend
-bun run dev:nuxt
-bun run check:svelte   # перевірка старого SvelteKit-клієнта
-```
-
-Публічна адреса — `http://localhost:3000`, API — `http://localhost:3001`.
-Nuxt-сервер проксіює `/api/*` та `/uploads/*` на Hono, тому браузер бачить лише
-один origin.
-
-### Демо-доступ
-
-- Адмінка: `http://localhost:3000/admin/login`
-- Логін: `admin`
-- Пароль: `admin`
-
-Пароль і логін задаються у `.env` (`ADMIN_USERNAME`, `ADMIN_PASSWORD`) і
-застосовуються лише під час першого сіду, коли таблиця `admins` порожня.
-
-## Змінні середовища
-
-`.env` **навмисно не ігнорується** git — це навчальний проєкт і конфіг має бути
-видимим. Bun читає `.env` автоматично, код звертається через `Bun.env`.
+`.env` лежить у корені та **навмисно відстежується git** (демо-конфіг).
 
 ```dotenv
 FRONTEND_PORT=3000
@@ -122,155 +83,134 @@ API_PORT=3001
 PUBLIC_URL=http://localhost:3000
 API_URL=http://localhost:3001
 DB_PATH=storage/portfolio.sqlite
-JWT_SECRET=dev-bun-portfolio-secret
+JWT_SECRET=dev-portfolio-secret
 JWT_TTL_SECONDS=604800
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=admin
 GITHUB_USERNAME=octocat
 ```
 
-Nuxt отримує `apiUrl` через `runtimeConfig` (`API_URL`), а `PUBLIC_URL`
-використовує для canonical-посилань. `CORS_ORIGINS` за замовчуванням береться з
-`PUBLIC_URL`; ліміт тіла запиту на бекенді — 5 МБ + запас.
+- `API_URL` читає Next на сервері; `PUBLIC_URL` — canonical/SEO.
+- `CORS_ORIGINS` (необов'язково) типово = `PUBLIC_URL` + localhost-порти.
+- Демо-вхід в адмінку: **admin / admin**.
+
+Ініціалізація бази:
+
+```bash
+corepack pnpm prisma generate   # Prisma Client → apps/api/src/generated
+corepack pnpm prisma db push    # створює storage/portfolio.sqlite
+```
+
+## Команди
+
+```bash
+corepack pnpm dev            # API :3001 + Next :3000
+corepack pnpm dev:api        # тільки Nest (nest start --watch)
+corepack pnpm dev:web        # тільки Next (next dev)
+corepack pnpm build          # збірка api + web
+corepack pnpm start          # production-запуск api + web
+corepack pnpm typecheck      # tsc для всіх проєктів
+corepack pnpm storybook      # Storybook :6006
+corepack pnpm build-storybook # статична збірка storybook-static/
+```
+
+Окремі проєкти Nx:
+
+```bash
+corepack pnpm nx serve api
+corepack pnpm nx dev web
+corepack pnpm nx typecheck web
+corepack pnpm nx storybook ui
+```
+
+> `lint` і `test` цілі поки не налаштовані — окремих лінтерів/тестів у
+> репозиторії немає.
 
 ## Маршрути
 
-### Сторінки Nuxt (SSR)
+### Сторінки Next
 
-| Метод | Шлях | Опис |
-|-------|------|------|
-| GET | `/` | Головна: hero, статистика, вибрані проєкти |
-| GET | `/projects` | Список: пошук, тег, пагінація |
-| GET | `/projects/:slug` | Деталі проєкту + схожі |
-| GET | `/github` | GitHub-профіль, репозиторії, пагінація |
-| GET | `/about` | Про мене, стек, контакти |
-| POST | `/api/theme` | Перемикання теми (cookie `theme`) |
-| GET | `/sitemap.xml` | Динамічна карта сайту |
-| GET | `/robots.txt` | robots.txt |
-| GET | `/api/*` | Проксі на Hono |
-| GET | `/uploads/*` | Проксі завантажень |
+| Метод | Шлях | Призначення |
+|-------|------|-------------|
+| GET | `/` | головна: hero, статистика, вибрані проєкти |
+| GET | `/projects` | список із пошуком, тегами й пагінацією |
+| GET | `/projects/:slug` | деталі проєкту + схожі |
+| GET | `/github` | профіль і репозиторії з GitHub API |
+| GET | `/about` | про сайт і власника |
+| GET | `/admin/login` | форма входу |
+| GET | `/admin` | дашборд |
+| GET | `/admin/projects` | список проєктів в адмінці |
+| GET | `/admin/projects/new` | створення |
+| GET | `/admin/projects/:id/edit` | редагування |
+| GET | `/admin/settings` | налаштування сайту |
+| GET | `/admin/activity` | журнал дій |
+| GET | `/sitemap.xml`, `/robots.txt` | SEO |
+| ALL | `/api/*` | проксі на Nest API |
+| GET | `/uploads/*` | проксі зображень |
 
-### Адмінка (JWT cookie)
+### API Nest (порт 3001)
 
-| Метод | Шлях | Опис |
-|-------|------|------|
-| GET | `/admin/login` | Вхід |
-| POST | `/api/auth/login` | Вхід, Nuxt виставляє cookie `session` |
-| POST | `/api/auth/logout` | Вихід (CSRF) |
-| GET | `/admin` | Дашборд |
-| GET | `/admin/projects` | Проєкти: пошук і пагінація |
-| GET | `/admin/projects/new` | Форма створення |
-| GET | `/admin/projects/:id/edit` | Форма редагування |
-| POST | `/api/admin/projects` | Створення + завантаження зображення |
-| POST | `/api/admin/projects/:id` | Оновлення |
-| POST | `/api/admin/projects/:id/delete` | Видалення (CSRF) |
-| GET | `/admin/settings` | Налаштування сайту |
-| POST | `/api/admin/settings` | Збереження налаштувань |
-| GET | `/admin/activity` | Журнал дій із пагінацією |
-
-### JSON API (Hono, порт 3001)
-
-| Метод | Шлях | Опис |
-|-------|------|------|
-| GET | `/api/health` | Статус, runtime, версія Hono |
-| GET | `/api/settings` | Публічні налаштування |
-| GET | `/api/stats` | Лічильники проєктів |
-| GET | `/api/projects?page=1&perPage=9&search=&tag=&featured=` | Пагінований список |
-| GET | `/api/projects/:slug` | Один проєкт + схожі |
-| GET | `/api/github?page=1&perPage=6` | GitHub-профіль + репозиторії |
-| GET | `/api/session` | Поточний адмін, CSRF-токен, тема |
-| POST | `/api/auth/login` | Логін, повертає JWT у JSON |
-| POST | `/api/auth/logout` | Вихід (CSRF) |
-| POST | `/api/theme` | Зміна теми (CSRF) |
-| GET/POST | `/api/admin/*` | Дашборд, CRUD, налаштування, журнал |
-| GET | `/api/openapi` | OpenAPI 3.1-документація |
-
-Приклад відповіді списку:
-
-```json
-{
-  "data": [{ "id": 1, "title": "Bun Portfolio", "tags": ["Bun", "TypeScript"] }],
-  "tags": ["Bun", "TypeScript"],
-  "meta": {
-    "page": 1,
-    "perPage": 9,
-    "total": 8,
-    "totalPages": 1,
-    "hasPrev": false,
-    "hasNext": false,
-    "filters": { "search": "", "tag": "", "featured": false }
-  }
-}
-```
+| Метод | Шлях | Призначення |
+|-------|------|-------------|
+| GET | `/api/health` | статус, runtime, фреймворк |
+| GET | `/api/settings` | публічні налаштування |
+| GET | `/api/stats` | лічильники проєктів |
+| GET | `/api/projects?page=&perPage=&search=&tag=&featured=&order=` | пагінований список |
+| GET | `/api/projects/:slug` | деталі + схожі |
+| GET | `/api/github?page=&perPage=` | GitHub-профіль + репозиторії |
+| GET | `/api/session` | адмін, CSRF-токен, тема |
+| POST | `/api/auth/login` | логін → JWT у JSON |
+| POST | `/api/auth/logout` | логаут (CSRF) |
+| POST | `/api/theme` | зміна теми (CSRF) |
+| GET | `/api/admin/dashboard` | статистика + останні дії |
+| GET | `/api/admin/projects` | список в адмінці |
+| GET | `/api/admin/projects/:id` | один проєкт |
+| POST | `/api/admin/projects` | створення (multipart + CSRF) |
+| POST | `/api/admin/projects/:id` | редагування |
+| POST | `/api/admin/projects/:id/delete` | видалення |
+| GET/POST | `/api/admin/settings` | читання/збереження налаштувань |
+| GET | `/api/admin/activity` | журнал із пагінацією |
+| GET | `/api/openapi` | OpenAPI 3.1 (Swagger JSON) |
 
 ## Як працює авторизація
 
-1. Nuxt рендерить сторінку й бере сесію з `GET /api/session`, передаючи cookie
-   далі через `useRequestHeaders(["cookie"])`.
-2. `POST /api/auth/login` перевіряє Zod-схему, CSRF і пароль, після чого
+1. Next рендерить сторінку й викликає Nest через `@portfolio/api-client`,
+   передаючи cookie поточного запиту (`cookieHeader()`).
+2. `POST /api/auth/login` перевіряє Zod-схему, CSRF і пароль (argon2id),
    повертає JWT у JSON.
-3. Nuxt server route виставляє `httpOnly` cookie `session` і повертає шлях для
-   редіректу.
-4. Кожен наступний SSR-запит і кожна дія передають cookie на бекенд.
-5. CSRF-токен генерується для `jti` сесії; для гостей — для `guest`.
+3. **Next** (Server Action) виставляє `httpOnly` cookie `session`. Nest cookie
+   не ставить.
+4. CSRF-токен прив'язаний до `jti` сесії; для гостей — до `guest`.
+5. Захищений layout `admin/(protected)` перевіряє сесію, інакше редірект на
+   `/admin/login`.
 
-Hono не виставляє cookie самостійно — це робить Nuxt у `server/api/auth/*`.
+## Дані
 
-## База даних
+SQLite: `storage/portfolio.sqlite` (gitignored).
 
-SQLite-файл за замовчуванням: `storage/portfolio.sqlite` (ігнорується git).
+- `Admin` — логін і argon2-хеш пароля;
+- `Project` — назва, slug, опис, URL, репозиторій, зображення, теги, порядок;
+- `Setting` — key/value (SEO, власник, GitHub, тема, акцент);
+- `ActivityLog` — журнал CRUD-дій.
 
-Таблиці:
-
-- `admins` — логін і argon2-хеш пароля;
-- `projects` — назва, slug, опис, URL, репозиторій, зображення, теги, прапорці;
-- `settings` — key/value для текстів сайту, GitHub і теми;
-- `activity_log` — журнал входів і CRUD-дій.
-
-Схема описана в `backend/src/db/schema.ts` (Drizzle). Ініціалізація виконується
-через `CREATE TABLE IF NOT EXISTS` в `backend/src/db/seed.ts`, сіди — ідемпотентні.
-Існуюча база з попередніх версій сумісна.
-
-## Пагінація
-
-Пагінація є обов'язковою для всіх списків:
-
-- сторінки приймають `?page=` та `?perPage=` (1–48);
-- Drizzle-вибірки використовують `LIMIT ? OFFSET ?`;
-- GitHub-репозиторії пагінуються після отримання кешу;
-- API повертає `meta.total`, `meta.totalPages`, `meta.hasPrev`, `meta.hasNext`.
-
-«Віддати все» одним запитом навмисно не реалізовано.
+Prisma Client генерується в `apps/api/src/generated/prisma` і **не комітиться**.
+Міграції не використовуються: `prisma db push` синхронізує схему.
 
 ## Безпека
 
-- JWT підписується HMAC-SHA256 через `new Bun.CryptoHasher("sha256", JWT_SECRET)`.
-- Токен містить `sub`, `username`, `jti`, `iat`, `exp`; живе в `httpOnly` cookie.
-- Паролі хешуються `Bun.password.hash(..., { algorithm: "argon2id" })`.
-- Усі POST-мутації перевіряють CSRF-токен `Bun.CSRF`, прив'язаний до `jti` сесії.
-- Vue екранує текст автоматично; `v-html` використовується лише для власних SVG.
-- Посилання користувача проходять через `safeHref`.
-- Завантаження обмежені 5 МБ і типами PNG/JPEG/WebP/GIF/AVIF, імена — UUIDv7.
+- JWT HS256 (`node:crypto`), `sub`, `username`, `jti`, `iat`, `exp`;
+  `httpOnly` cookie `session`.
+- Паролі — `@node-rs/argon2` (argon2id).
+- CSRF — HMAC-токен, прив'язаний до `jti`; кожен POST містить `_csrf`.
+- Завантаження: до 5 МБ, лише PNG/JPEG/WebP/GIF/AVIF, імена — UUIDv7.
 - Видалення проєкту прибирає файл зображення.
-
-Проєкт навчальний, тому частина компромісів (наприклад, `guest` CSRF-сесія для
-неавторизованих) зроблена свідомо. Для продакшену варто додати rate limiting,
-ротацію JWT-секрету та перевірку магічних байтів файлів.
-
-## Теми та CSS
-
-Тема зберігається в cookie `theme` (`system`, `light`, `dark`) і перемикається
-формою без клієнтського JS. `app.vue` підставляє `data-theme` та `--accent` у
-`<html>` ще до першого рендеру, тому немає миготіння.
-
-CSS використовує `color-scheme`, `prefers-color-scheme`, CSS-змінні,
-`color-mix()`, `clamp()`, container queries, нативний `<dialog>` для
-підтвердження видалення, `prefers-reduced-motion` і `:focus-visible`.
+- Next проксі не пропускає hop-by-hop заголовки; користувацькі посилання
+  проходять через `safeHref`.
 
 ## Перевірка
 
 ```bash
-bun run dev
+corepack pnpm dev
 
 curl -s http://localhost:3001/api/health
 curl -s 'http://localhost:3001/api/projects?page=1&perPage=3'
@@ -278,11 +218,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/projects
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/admin
 ```
 
-У репозиторії налаштований Chrome DevTools MCP (`opencode.json`), яким
-перевіряються десктопний і мобільний рендер, відсутність горизонтального скролу,
-світла/темна тема, нативний `<dialog>`, вхід, CRUD і журнал дій.
+Візуальна перевірка — Chrome DevTools MCP (`opencode.json`): десктоп і
+мобільний viewport `390x844`, відсутність горизонтального скролу, світла/темна
+тема, нативний `<dialog>`, вхід в адмінку, CRUD, пагінація.
 
-## Статус
+## Гілка
 
-Переписування на Hono + Nuxt виконано на гілці `dev-hono`. Гілки `main`,
-`dev-bun` і `dev-elysia` з попередніми версіями не змінювалися.
+Робоча гілка — **`dev-nest`**. `main`, `dev-bun`, `dev-elysia` не змінювати.

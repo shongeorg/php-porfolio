@@ -4,8 +4,8 @@ import { ProjectCard } from "./project-card";
 
 const project: Project = {
   id: 1,
-  title: "Bun Portfolio",
-  slug: "bun-portfolio",
+  title: "Portfolio",
+  slug: "portfolio",
   description: "Портфоліо-сайт із серверним рендерингом, SQLite та JWT-сесіями.",
   url: "https://example.com",
   repo_url: "https://github.com/example/portfolio",

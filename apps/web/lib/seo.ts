@@ -13,7 +13,7 @@ export type SeoOptions = {
 
 export async function pageMetadata(options: SeoOptions = {}): Promise<Metadata> {
   const { settings } = await getSite();
-  const siteTitle = settings.site_title || "Bun Portfolio";
+  const siteTitle = settings.site_title || "Portfolio";
   const title = options.title ?? "";
   const fullTitle = !title || title === siteTitle ? siteTitle : `${title} — ${siteTitle}`;
   const description = stripTags(options.description || settings.site_description || "", 200);
@@ -39,7 +39,7 @@ export async function pageMetadata(options: SeoOptions = {}): Promise<Metadata> 
 }
 
 export function siteJsonLd(settings: Record<string, string>): string {
-  const siteTitle = settings.site_title || "Bun Portfolio";
+  const siteTitle = settings.site_title || "Portfolio";
   const data = {
     "@context": "https://schema.org",
     "@graph": [

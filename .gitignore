@@ -8,12 +8,7 @@ storybook-static/
 apps/web/.next/
 apps/web/out/
 apps/api/src/generated/
-frontend/.svelte-kit/
-frontend/build/
-frontend2/.nuxt/
-frontend2/.output/
-frontend2/.data/
-backend/drizzle/
+*.tsbuildinfo
 storage/*.sqlite
 storage/*.sqlite-*
 storage/cache/*.json

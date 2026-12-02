@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SettingsForm } from "./settings-form";
 
 const values: Record<string, string> = {
-  site_title: "Bun Portfolio",
+  site_title: "Portfolio",
   site_tagline: "Портфоліо на NestJS + Next.js",
   site_description: "Навчальний портфоліо-сайт із NestJS, Prisma, SQLite та Next.js.",
   owner_name: "Олександр",
