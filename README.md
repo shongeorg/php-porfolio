@@ -1,227 +1,171 @@
-# Portfolio — Nx + NestJS + Next.js + Storybook
+# Portfolio — AdonisJS + Edge + Lucid
 
-Портфоліо-сайт як монорепозиторій **Nx**: JSON API на **NestJS** (Fastify),
-SSR-клієнт на **Next.js** (App Router), спільні типізовані бібліотеки та
-UI-компоненти з **Storybook**. Дані — **SQLite** через **Prisma ORM**.
+Full-stack портфоліо на **AdonisJS 7 + TypeScript**. Один Node.js application обслуговує публічні сторінки, адмінку, форми, авторизацію та роботу з даними. HTML рендериться сервером через **Edge**. База даних — **SQLite**, доступ до неї — через **Lucid ORM**.
+
+Це цільова архітектура після міграції з попереднього Nx/NestJS/Next.js стеку. Міграція має виконуватися поетапно: спочатку агент досліджує старий monorepo та переносить його дизайн, стилі, компоненти, assets і функціональність у новий AdonisJS application; потім запускає та перевіряє новий застосунок; і лише після успішної перевірки видаляє старий Nx monorepo та legacy runtime. Старий проєкт не можна видаляти на початку міграції.
 
 ## Стек
 
-| Шар | Технології |
-|-----|------------|
-| Монорепозиторій | Nx 24, pnpm 12, Node.js 24 |
-| API | NestJS 12 + Fastify, `@nestjs/swagger` |
-| ORM / БД | Prisma 7 + `better-sqlite3` (SQLite) |
-| Валідація / контракти | Zod 4, спільні типи `@portfolio/contracts` |
-| Клієнт | Next.js 16 (App Router), React 19, Server Actions |
-| UI / документація | Storybook 10 (`@storybook/react-vite`), a11y addon |
-| Мова | TypeScript 6 |
+| Рівень | Технології |
+|---|---|
+| Runtime | Node.js 26.14.0 LTS, версія зафіксована в `.nvmrc` |
+| Framework | AdonisJS 7.7.x |
+| Мова | TypeScript |
+| Пакетний менеджер | pnpm 12.25.1 |
+| Views | Edge templates |
+| ORM | Lucid ORM |
+| Database | SQLite |
+| Auth / sessions | Офіційні AdonisJS packages |
+| Validation | VineJS |
+| Frontend | HTML + Edge + чистий CSS + мінімальний vanilla JS |
+| CSS guidance | GoogleChrome Modern Web Guidance skill |
+| Tests | AdonisJS Japa |
 
-## Структура
+AdonisJS 7 потребує Node.js 24 або новішого. Проєкт зафіксований на Node.js 26.14.0 — актуальному LTS релізі на момент оновлення документації.
 
+## Environment та конфігурація
+
+- Для порту web application використовувати одну змінну середовища `PORT` — порт AdonisJS.
+- Не додавати окремі `API_PORT`, `WEB_PORT`, `FRONTEND_PORT` або інші application ports. У проєкті має бути один порт AdonisJS.
+- Поточні налаштування бази даних, шлях/файл SQLite, логін адміністратора та пароль залишити такими, як вони є зараз. Не змінювати, не генерувати заново, не скидати й не підміняти ці значення під час міграції.
+- Перенести наявні DB/admin credentials у цільову конфігурацію без зміни їхніх значень. Не записувати секрети в документацію.
+
+## Архітектурні правила
+
+- AdonisJS — єдиний application framework для web, server-side rendering та backend.
+- Edge — єдиний HTML template engine. Не додавати React, Vue, Next.js, NestJS, API client чи окремий frontend application.
+- Lucid — єдиний ORM. Не додавати Prisma, Drizzle або інший data layer.
+- SQLite залишається основною базою. Використовувати Lucid migrations і seeders; не синхронізувати схему через ORM push-команди.
+- Використовувати офіційні AdonisJS packages для auth, sessions, validation, routing, middleware, uploads та інших задач, якщо пакет покриває потребу.
+- Публічні сторінки та адмінка рендеряться на сервері. Не будувати JSON API для внутрішньої взаємодії сторінок, якщо це не потрібний зовнішній контракт.
+- Усі залежності та скрипти керуються pnpm.
+- Не додавати залежності без реальної потреби.
+- У коді TypeScript не писати коментарі, якщо вони не запитані.
+- Інтерфейс і тексти сайту — українською.
+
+## Дизайн і компоненти
+
+Візуальний дизайн поточного портфоліо зберігається. Міграція фреймворку не є приводом для редизайну.
+
+Зберегти поточні кольори, типографіку, відступи, форми, картки, навігацію, адаптивність, світлу/темну тему, анімації та загальну композицію. Поточний CSS — джерело дизайну; переносити його як чистий CSS, не переписуючи без потреби.
+
+React-компоненти з попередньої UI-бібліотеки перевести в Edge components/partials з тією ж візуальною поведінкою:
+
+- Icon
+- ThemeToggle
+- Flash
+- ProjectCard
+- Pagination
+- EmptyState
+- StatCard
+- ProjectForm
+- SettingsForm
+- DeleteDialog
+- LoginForm
+
+Storybook та React UI runtime не входять у цільовий стек. Не втрачати самі компоненти: їхні шаблони, стани та стилі реалізувати через Edge, HTML, CSS і невеликий vanilla JS там, де потрібна інтерактивність.
+
+### CSS
+
+- Чистий CSS: без Tailwind, Sass/SCSS, Less, CSS-in-JS та UI framework.
+- Зберігати CSS custom properties, design tokens, теми та існуючу структуру стилів.
+- Використовувати `@layer` для контрольованого каскаду, якщо це узгоджується з поточною CSS-архітектурою.
+- Віддавати перевагу сучасним CSS можливостям: Grid, Flexbox, container queries, logical properties, `:has()`, `:focus-visible`, `color-mix()`, `clamp()` та нативним transitions.
+- Responsive layout має працювати без горизонтального overflow на мобільних екранах.
+- Зберігати доступність: семантичний HTML, клавіатурна навігація, видимий focus, правильні labels, reduced-motion та контраст.
+- Перед змінами HTML/CSS/client-side JS агент має виконувати workflow GoogleChrome Modern Web Guidance. Skill зафіксований у `skills-lock.json`; використовувати встановлений skill, а не вигадувати рекомендації.
+- Не додавати JS для поведінки, яку надійно забезпечує HTML/CSS.
+
+## Сторінки та функціональність
+
+Зберегти всі поточні функції:
+
+### Публічна частина
+
+- `/` — головна сторінка: hero, статистика, вибрані проєкти.
+- `/projects` — список проєктів, пошук, теги та пагінація.
+- `/projects/:slug` — деталі проєкту та пов'язані проєкти.
+- `/github` — GitHub-профіль, репозиторії, мови та статистика.
+- `/about` — інформація про власника/сайт.
+- `/sitemap.xml`, `/robots.txt` — SEO.
+
+### Адмінка
+
+- `/admin/login` — авторизація.
+- `/admin` — dashboard, статистика, останні записи та активність.
+- `/admin/projects` — список і пошук.
+- `/admin/projects/new` — створення.
+- `/admin/projects/:id/edit` — редагування.
+- `/admin/settings` — налаштування сайту.
+- `/admin/activity` — журнал активності.
+
+Зберегти CRUD проєктів, завантаження/видалення обкладинок, налаштування сайту, тему, GitHub-інтеграцію, пагінацію та журнал дій.
+
+## Модель даних
+
+Відтворити SQLite-моделі через Lucid:
+
+- `Admin` — username та password hash.
+- `Project` — title, slug, description, URLs, image, tags, featured, active, sort order.
+- `Setting` — key/value налаштування.
+- `ActivityLog` — admin, action, entity type/id, description, timestamp.
+
+Схему створювати Lucid migrations. Усі зміни БД мають бути відтворювані з чистої бази.
+
+## Node.js та pnpm
+
+Node.js:
 ```text
-apps/
-├── api/                     NestJS + Fastify
-│   └── src/
-│       ├── main.ts          bootstrap, CORS, cookie, multipart, static, Swagger
-│       ├── app.module.ts    модулі та провайдери
-│       ├── config.ts        .env, storage, ліміти
-│       ├── public/          публічні GET-маршрути
-│       ├── auth/            логін, логаут, сесія, тема
-│       ├── admin/           захищений CRUD, налаштування, журнал
-│       ├── projects/        вибірка, пагінація, серіалізація
-│       ├── settings/        key/value налаштування
-│       ├── activity/        журнал дій
-│       ├── github/          GitHub API + файловий кеш
-│       ├── uploads/         збереження зображень
-│       ├── common/          JWT, сесія, CSRF, помилки, хелпери
-│       ├── prisma/          PrismaService
-│       └── generated/       згенерований Prisma Client (gitignored)
-└── web/                     Next.js App Router
-    ├── app/
-    │   ├── page.tsx         головна
-    │   ├── projects/        список + деталі
-    │   ├── github/          живий GitHub
-    │   ├── about/           про проєкт
-    │   ├── admin/           login + захищена адмінка
-    │   ├── actions.ts       Server Actions для мутацій
-    │   ├── api/[...path]/   проксі на Nest API
-    │   └── uploads/[...path] проксі завантажень
-    ├── lib/                 env, server-api, site, seo, proxy
-    ├── proxy.ts             Next 16 proxy (x-pathname)
-    └── next.config.ts
-
-libs/
-├── contracts/               Zod-схеми + DTO (спільні для API й web)
-├── api-client/              типізований fetch-клієнт
-├── ui/                      React-компоненти + *.stories.tsx
-│   └── .storybook/          конфігурація Storybook
-└── utils/                   форматери, safeHref, query-хелпери
-
-prisma/
-└── schema.prisma            Admin, Project, Setting, ActivityLog
-
-storage/                     SQLite, uploads/, cache/ (gitignored)
+26.14.0
 ```
 
-## Вимоги
+Встановлення та перевірка:
+```bash
+nvm install
+nvm use
+node --version
+pnpm --version
+pnpm install
+```
 
-- Node.js **24.15+ < 25** (`.nvmrc` — 24.22.1)
-- pnpm **12.25.1** (через `corepack`)
+У `package.json` зберігати точний `packageManager` для pnpm та відповідний `engines.node`. Не використовувати npm, yarn, bun або corepack-команди замість pnpm.
+
+## Цільові команди
+
+Після міграції налаштувати кореневі pnpm scripts:
 
 ```bash
-corepack enable
-corepack pnpm install
+pnpm dev
+pnpm build
+pnpm start
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm migration:run
+pnpm migration:rollback
+pnpm db:seed
 ```
 
-## Налаштування
-
-`.env` лежить у корені та **навмисно відстежується git** (демо-конфіг).
-
-```dotenv
-FRONTEND_PORT=3000
-API_PORT=3001
-PUBLIC_URL=http://localhost:3000
-API_URL=http://localhost:3001
-DB_PATH=storage/portfolio.sqlite
-JWT_SECRET=dev-portfolio-secret
-JWT_TTL_SECONDS=604800
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin
-GITHUB_USERNAME=octocat
-```
-
-- `API_URL` читає Next на сервері; `PUBLIC_URL` — canonical/SEO.
-- `CORS_ORIGINS` (необов'язково) типово = `PUBLIC_URL` + localhost-порти.
-- Демо-вхід в адмінку: **admin / admin**.
-
-Ініціалізація бази:
-
-```bash
-corepack pnpm prisma generate   # Prisma Client → apps/api/src/generated
-corepack pnpm prisma db push    # створює storage/portfolio.sqlite
-```
-
-## Команди
-
-```bash
-corepack pnpm dev            # API :3001 + Next :3000
-corepack pnpm dev:api        # тільки Nest (nest start --watch)
-corepack pnpm dev:web        # тільки Next (next dev)
-corepack pnpm build          # збірка api + web
-corepack pnpm start          # production-запуск api + web
-corepack pnpm typecheck      # tsc для всіх проєктів
-corepack pnpm storybook      # Storybook :6006
-corepack pnpm build-storybook # статична збірка storybook-static/
-```
-
-Окремі проєкти Nx:
-
-```bash
-corepack pnpm nx serve api
-corepack pnpm nx dev web
-corepack pnpm nx typecheck web
-corepack pnpm nx storybook ui
-```
-
-> `lint` і `test` цілі поки не налаштовані — окремих лінтерів/тестів у
-> репозиторії немає.
-
-## Маршрути
-
-### Сторінки Next
-
-| Метод | Шлях | Призначення |
-|-------|------|-------------|
-| GET | `/` | головна: hero, статистика, вибрані проєкти |
-| GET | `/projects` | список із пошуком, тегами й пагінацією |
-| GET | `/projects/:slug` | деталі проєкту + схожі |
-| GET | `/github` | профіль і репозиторії з GitHub API |
-| GET | `/about` | про сайт і власника |
-| GET | `/admin/login` | форма входу |
-| GET | `/admin` | дашборд |
-| GET | `/admin/projects` | список проєктів в адмінці |
-| GET | `/admin/projects/new` | створення |
-| GET | `/admin/projects/:id/edit` | редагування |
-| GET | `/admin/settings` | налаштування сайту |
-| GET | `/admin/activity` | журнал дій |
-| GET | `/sitemap.xml`, `/robots.txt` | SEO |
-| ALL | `/api/*` | проксі на Nest API |
-| GET | `/uploads/*` | проксі зображень |
-
-### API Nest (порт 3001)
-
-| Метод | Шлях | Призначення |
-|-------|------|-------------|
-| GET | `/api/health` | статус, runtime, фреймворк |
-| GET | `/api/settings` | публічні налаштування |
-| GET | `/api/stats` | лічильники проєктів |
-| GET | `/api/projects?page=&perPage=&search=&tag=&featured=&order=` | пагінований список |
-| GET | `/api/projects/:slug` | деталі + схожі |
-| GET | `/api/github?page=&perPage=` | GitHub-профіль + репозиторії |
-| GET | `/api/session` | адмін, CSRF-токен, тема |
-| POST | `/api/auth/login` | логін → JWT у JSON |
-| POST | `/api/auth/logout` | логаут (CSRF) |
-| POST | `/api/theme` | зміна теми (CSRF) |
-| GET | `/api/admin/dashboard` | статистика + останні дії |
-| GET | `/api/admin/projects` | список в адмінці |
-| GET | `/api/admin/projects/:id` | один проєкт |
-| POST | `/api/admin/projects` | створення (multipart + CSRF) |
-| POST | `/api/admin/projects/:id` | редагування |
-| POST | `/api/admin/projects/:id/delete` | видалення |
-| GET/POST | `/api/admin/settings` | читання/збереження налаштувань |
-| GET | `/api/admin/activity` | журнал із пагінацією |
-| GET | `/api/openapi` | OpenAPI 3.1 (Swagger JSON) |
-
-## Як працює авторизація
-
-1. Next рендерить сторінку й викликає Nest через `@portfolio/api-client`,
-   передаючи cookie поточного запиту (`cookieHeader()`).
-2. `POST /api/auth/login` перевіряє Zod-схему, CSRF і пароль (argon2id),
-   повертає JWT у JSON.
-3. **Next** (Server Action) виставляє `httpOnly` cookie `session`. Nest cookie
-   не ставить.
-4. CSRF-токен прив'язаний до `jti` сесії; для гостей — до `guest`.
-5. Захищений layout `admin/(protected)` перевіряє сесію, інакше редірект на
-   `/admin/login`.
-
-## Дані
-
-SQLite: `storage/portfolio.sqlite` (gitignored).
-
-- `Admin` — логін і argon2-хеш пароля;
-- `Project` — назва, slug, опис, URL, репозиторій, зображення, теги, порядок;
-- `Setting` — key/value (SEO, власник, GitHub, тема, акцент);
-- `ActivityLog` — журнал CRUD-дій.
-
-Prisma Client генерується в `apps/api/src/generated/prisma` і **не комітиться**.
-Міграції не використовуються: `prisma db push` синхронізує схему.
-
-## Безпека
-
-- JWT HS256 (`node:crypto`), `sub`, `username`, `jti`, `iat`, `exp`;
-  `httpOnly` cookie `session`.
-- Паролі — `@node-rs/argon2` (argon2id).
-- CSRF — HMAC-токен, прив'язаний до `jti`; кожен POST містить `_csrf`.
-- Завантаження: до 5 МБ, лише PNG/JPEG/WebP/GIF/AVIF, імена — UUIDv7.
-- Видалення проєкту прибирає файл зображення.
-- Next проксі не пропускає hop-by-hop заголовки; користувацькі посилання
-  проходять через `safeHref`.
+Команди мають викликати Adonis Ace та відповідні інструменти без Nx. Не залишати scripts, які запускають старі apps/api, apps/web, Prisma або Storybook.
 
 ## Перевірка
 
-```bash
-corepack pnpm dev
+Після змін перевіряти:
 
-curl -s http://localhost:3001/api/health
-curl -s 'http://localhost:3001/api/projects?page=1&perPage=3'
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/projects
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/admin
-```
+- встановлення залежностей через pnpm;
+- typecheck, lint, тести та production build;
+- запуск AdonisJS і health endpoint;
+- головну, список і деталі проєктів;
+- GitHub-сторінку та About;
+- login/logout, захищені admin routes;
+- project CRUD, image upload/delete;
+- settings, activity log, theme;
+- migration на чистій SQLite базі;
+- десктопний та mobile viewport 390×844;
+- світлу/темну тему, keyboard navigation, focus та відсутність горизонтального скролу.
 
-Візуальна перевірка — Chrome DevTools MCP (`opencode.json`): десктоп і
-мобільний viewport `390x844`, відсутність горизонтального скролу, світла/темна
-тема, нативний `<dialog>`, вхід в адмінку, CRUD, пагінація.
+Візуальну перевірку виконувати через Chrome DevTools MCP, якщо він доступний у середовищі.
 
-## Гілка
+## Старий стек
 
-Робоча гілка — **`dev-nest`**. `main`, `dev-bun`, `dev-elysia` не змінювати.
+Nx, NestJS, Fastify як окремий API, Next.js, React, Prisma, Zod contracts, окремий api-client, Storybook та Nx workspace більше не є цільовою архітектурою. При міграції видалити їхні runtime dependencies, конфігурації, scripts та залишки workspace після перенесення функціональності.
