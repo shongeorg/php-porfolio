@@ -1,14 +1,36 @@
-@layouts.app({ title: 'Про портфоліо' })
-  <section class="about">
-    <div class="about__content">
-      <h2>Про портфоліо</h2>
-      <p>Це портфоліо створене на AdonisJS 7 з TypeScript, Edge templates та SQLite.</p>
-      <dl class="about__details">
-        <dt>GitHub</dt>
-        <dd><a href="https://github.com/octocat" target="_blank" rel="noopener noreferrer">octocat</a></dd>
-        <dt>Технології</dt>
-        <dd>AdonisJS • TypeScript • Edge • SQLite • pnpm</dd>
-      </dl>
-    </div>
+@layouts.app({ title: 'Про мене', settings: settings })
+<div class="page-head">
+  <div><p class="eyebrow">Про мене</p><h1>{{ settings.owner_name || 'Розробник' }}</h1><p class="page-head__lead">{{ settings.owner_role || '' }}</p></div>
+</div>
+<div class="about-grid">
+  <section class="prose">
+    <p>{{ settings.about_text || '' }}</p>
+    <p>Цей сайт — портфоліо моїх робіт і технічних експериментів. Тут зібрані проєкти, інструменти та рішення, над якими я працював.</p>
+    <h2>Стек</h2>
+    <ul class="tag-list tag-list--large">
+      <li>TypeScript</li><li>Node.js</li><li>AdonisJS</li><li>SQL</li><li>SQLite</li><li>PostgreSQL</li><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Git</li><li>REST API</li><li>WebSockets</li>
+    </ul>
   </section>
+  <aside class="about-aside">
+    <section class="panel">
+      <h2>Контакти</h2>
+      @if(settings.contact_email)
+        <p><a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></p>
+      @endif
+      @if(settings.github_username)
+        <p><a href="https://github.com/{{ settings.github_username }}" target="_blank" rel="noopener noreferrer">&#64;{{ settings.github_username }} ↗</a></p>
+      @endif
+      <p class="muted">{{ settings.github_location || '' }}</p>
+    </section>
+    <section class="panel">
+      <h2>Факти</h2>
+      <dl class="meta-list">
+        <div><dt>Проєктів у портфоліо</dt><dd>{{ totalProjects }}</dd></div>
+        <div><dt>Сервер</dt><dd>AdonisJS</dd></div>
+        <div><dt>База даних</dt><dd>SQLite</dd></div>
+        <div><dt>Мова</dt><dd>TypeScript</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>
 @end

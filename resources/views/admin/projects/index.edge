@@ -1,74 +1,44 @@
-@auth.layout('admin.auth-layout')({ title: 'Список проєктів' })
-  <div class="admin-panel">
-    <div class="admin-panel__header">
-      <h1>Список проєктів</h1>
-      <a href="/admin/projects/new" class="btn btn--primary">Новий проєкт</a>
-    </div>
-
-    @if(canCreate)
-      <div class="admin-table__actions">
-        <a href="/admin/projects/new" class="btn btn--secondary">Створити проєкт</a>
-      </div>
-    @endif
-
-    <div class="admin-table">
-      <table>
-        <thead>
+@layouts.app({ title: 'Проєкти' })
+<div class="page-head">
+  <div><p class="eyebrow">Адмінка</p><h1>Проєкти</h1><p class="page-head__lead">Керування проєктами портфоліо.</p></div>
+  <div class="page-head__side"><a class="button" href="/admin/projects/new">＋ Новий проєкт</a></div>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Проєкт</th><th>Технології</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+    <tbody>
+      @if(projects.length)
+        @each(project in projects)
           <tr>
-            <th>#</th>
-            <th>Назва</th>
-            <th>Slug</th>
-            <th>Featured</th>
-            <th>Статус</th>
-            <th>Дії</th>
+            <td><div class="table-project"><span class="table-project__thumb">{{ project.title.slice(0, 1).toUpperCase() }}</span><span><a href="/admin/projects/{{ project.id }}/edit">{{ project.title }}</a><small>/{{ project.slug }}</small></span></div></td>
+            <td><span class="muted">{{ project.tags || '—' }}</span></td>
+            <td>
+              @if(project.isActive)
+                <span class="status status--ok">Активний</span>
+              @else
+                <span class="status status--muted">Чернетка</span>
+              @endif
+              @if(project.featured)
+                <span class="status status--info">Вибраний</span>
+              @endif
+            </td>
+            <td>{{ project.sortOrder }}</td>
+            <td>
+              <div class="table__actions">
+                <a class="icon-button" href="/projects/{{ project.slug }}" target="_blank" rel="noopener noreferrer" title="Переглянути">↗</a>
+                <a class="icon-button" href="/admin/projects/{{ project.id }}/edit" title="Редагувати">✎</a>
+                <form method="POST" action="/admin/projects/{{ project.id }}/delete">
+                  {{ csrfField() }}
+                  <button class="icon-button icon-button--danger" type="submit" title="Видалити">×</button>
+                </form>
+              </div>
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          @if(projects && projects.length > 0)
-            @foreach(project in projects; index as i)
-              <tr>
-                <td>{{ i + 1 }}</td>
-                <td>{project.title}</td>
-                <td>{project.slug}</td>
-                <td>
-                  @if(project.featured)
-                    <span class="status--ok">Так</span>
-                  @else
-                    <span>Ні</span>
-                  @endif
-                </td>
-                <td>
-                  @if(project.is_active)
-                    <span class="status--ok">Активний</span>
-                  @else
-                    <span class="status--muted">Неактивний</span>
-                  @endif
-                </td>
-                <td>
-                  <a href="/admin/projects/{project.id}/edit" class="action-icon">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4h4v16H6V4zm6 4h4v10H12V8zm6 4h4v4h-4V12zm-4-4h4v8H6v-8z"/></svg>
-                  </a>
-                  <form method="POST" action="/admin/projects/{project.id}" style="display:inline;" onsubmit="return confirm('Видалити цей проєкт?');">
-                    {{ csrfField() }}
-                    <button type="submit" class="action-icon danger" onclick="return confirm('Видалити цей проєкт?');">
-                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4h4v16H6V4zm6 4h4v10H12V8zm6 4h4v4h-4V12zm-4-4h4v8H6v-8z"/></svg>
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            @endforeach
-          @else
-            <tr>
-              <td colspan="6" class="empty-state">
-                <h2>Немає проєктів</h2>
-                <p>Додайте перший проєкт через форму вище.</p>
-              </td>
-            </tr>
-          @endif
-        </tbody>
-      </table>
-    </div>
-
-    {{> partials/pagination { page, totalPages, basePath: '/admin/projects', params: {} }}}
-  </div>
+        @endeach
+      @else
+        <tr><td colspan="5">Проєктів ще немає.</td></tr>
+      @endif
+    </tbody>
+  </table>
+</div>
 @end

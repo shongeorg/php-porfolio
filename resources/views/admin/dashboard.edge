@@ -1,43 +1,54 @@
-@auth.layout('admin.auth-layout')({ title: 'Dashboard' })
-  <div class="admin-dashboard">
-    <div class="dashboard-stats">
-      <div class="stat-card">
-        <span class="stat-card__label">Всього проєктів</span>
-        <strong class="stat-card__value">{{ totalProjects || 0 }}</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__label">Активних</span>
-        <strong class="stat-card__value">{{ activeProjects || 0 }}</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__label">Вибраних</span>
-        <strong class="stat-card__value">{{ featuredProjects || 0 }}</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__label">Налаштувань</span>
-        <strong class="stat-card__value">{{ totalSettings || 0 }}</strong>
-      </div>
+@layouts.app({ title: 'Панель адміністратора' })
+<div class="page-head">
+  <div><p class="eyebrow">Адмінка</p><h1>Панель</h1><p class="page-head__lead">Огляд портфоліо, останні проєкти та журнал дій.</p></div>
+  <div class="page-head__side"><a class="button" href="/admin/projects/new">＋ Новий проєкт</a></div>
+</div>
+<div class="stat-grid">
+  <article class="stat-card"><span class="stat-card__label">Усього проєктів</span><strong class="stat-card__value">{{ totalProjects }}</strong><span class="stat-card__hint">у базі</span></article>
+  <article class="stat-card"><span class="stat-card__label">Активних</span><strong class="stat-card__value">{{ activeProjects }}</strong><span class="stat-card__hint">видно на сайті</span></article>
+  <article class="stat-card"><span class="stat-card__label">Вибраних</span><strong class="stat-card__value">{{ featuredProjects }}</strong><span class="stat-card__hint">пріоритетні роботи</span></article>
+  <article class="stat-card"><span class="stat-card__label">Налаштувань</span><strong class="stat-card__value">{{ totalSettings }}</strong><span class="stat-card__hint">параметри сайту</span></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel__head"><h2>Останні проєкти</h2><a class="text-link" href="/admin/projects">Усі проєкти ↗</a></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Проєкт</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+        <tbody>
+          @if(recentProjects.length)
+            @each(project in recentProjects)
+              <tr>
+                <td><div class="table-project"><span class="table-project__thumb">{{ project.title.slice(0, 1).toUpperCase() }}</span><span><a href="/admin/projects/{{ project.id }}/edit">{{ project.title }}</a><small>/{{ project.slug }}</small></span></div></td>
+                <td>
+                  @if(project.isActive)
+                    <span class="status status--ok">Активний</span>
+                  @else
+                    <span class="status status--muted">Чернетка</span>
+                  @endif
+                </td>
+                <td>{{ project.sortOrder }}</td>
+                <td><div class="table__actions"><a class="icon-button" href="/admin/projects/{{ project.id }}/edit" title="Редагувати">↗</a></div></td>
+              </tr>
+            @endeach
+          @else
+            <tr><td colspan="4">Проєктів ще немає.</td></tr>
+          @endif
+        </tbody>
+      </table>
     </div>
-
-    <div class="dashboard-recent">
-      <h3>Останні дії</h3>
-      <div class="activity-list">
-        @if(recentActivity && recentActivity.length > 0)
-          @foreach(activity in recentActivity)
-            <div class="activity-item">
-              <span class="activity-icon">
-                @svg('lucide:alert-circle', { width: 14, height: 14 })
-              </span>
-              <div class="activity-content">
-                <span class="activity-action">{action}</span>
-                <span class="activity-time">{formatDateTime(created_at)}</span>
-              </div>
-            </div>
-          @endforeach
-        @else
-          <p>Немає останніх дій</p>
-        @endif
-      </div>
-    </div>
-  </div>
+  </section>
+  <aside class="panel">
+    <div class="panel__head"><h2>Останні дії</h2><a class="text-link" href="/admin/activity">Журнал ↗</a></div>
+    @if(recentActivity.length)
+      <ol class="timeline">
+        @each(activity in recentActivity)
+          <li class="timeline__item"><span class="timeline__dot" aria-hidden="true"></span><div><strong>{{ activity.action }}</strong><span class="muted">{{ activity.actor }} · {{ activity.details }}</span><time>{{ activity.createdAt }}</time></div></li>
+        @endeach
+      </ol>
+    @else
+      <p class="muted">Журнал порожній.</p>
+    @endif
+  </aside>
+</div>
 @end

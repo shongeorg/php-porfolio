@@ -1,51 +1,80 @@
-@layouts.app({ title: 'Проєкти' })
-  <div class="projects">
-    <div class="section__header">
-      <h2>{{ $t('projects.title', { default: 'Проєкти' }) }}</h2>
-      <div class="search-wrapper">
-        <form action="/projects" method="GET" class="search-form">
-          <input type="search" name="search" placeholder="Пошук проєктів..." value="{search}" />
-          <button type="submit" class="search-btn">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="M21 21l-4.3-4.3"></path>
-            </svg>
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <div class="projects-grid">
-      @if(projects && projects.length > 0)
-        @foreach(project in projects)
-          <article class="project-card">
-            <a class="project-card__media" href="/projects/{project.slug}" tabindex="-1" aria-hidden="true">
-              @if(project.image)
-                <img src="/storage/uploads/{project.image}" alt="{project.title}" loading="lazy" width="640" height="360" />
-              @else
-                <span class="project-card__initial" aria-hidden="true">{project.title.slice(0, 1).toUpperCase()}</span>
-              @endif
-            </a>
-            <div class="project-card__body">
-              <div class="project-card__meta">
-                @if(project.featured)
-                  <span class="badge badge--accent">Вибірковий</span>
-                @endif
-                <time datetime="{project.created_at}">{formatDate(project.created_at)}</time>
-              </div>
-              <h3 class="project-card__title">{project.title}</h3>
-              <p class="project-card__description">{project.description || 'Опис відсутній'}</p>
-            </div>
-          </article>
-        @endforeach
-      @else
-        <div class="empty-state">
-          <h2>Проєкти не знайдено</h2>
-          <p>Спробуйте змінити фільтри пошуку.</p>
-        </div>
-      @endif
-    </div>
-
-    {{> partials/pagination { page, totalPages, basePath: '/projects', params: { search } } }}
+﻿@layouts.app({ title: 'Проєкти', settings: settings })
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Портфоліо</p>
+    <h1>Проєкти</h1>
+    <p class="page-head__lead">Усього {{ total }} проєктів. Переглядай роботи та технології, використані в них.</p>
   </div>
+</div>
+<div class="toolbar">
+  <form class="search" action="/projects" method="get" role="search">
+    <label class="visually-hidden" for="project-search">Пошук проєктів</label>
+    <span class="search__icon" aria-hidden="true">⌕</span>
+    <input id="project-search" type="search" name="search" value="{{ search }}" placeholder="Пошук за назвою або описом" />
+    <button class="button button--small" type="submit">Знайти</button>
+  </form>
+  @if(search)
+    <a class="text-link text-link--muted" href="/projects">Скинути фільтр</a>
+  @endif
+</div>
+@if(projects.length)
+  <div class="project-grid">
+    @each(project in projects)
+      <article class="project-card">
+        <a class="project-card__media" href="/projects/{{ project.slug }}" aria-hidden="true" tabindex="-1">
+          @if(project.image)
+            <img src="/storage/uploads/{{ project.image }}" alt="" loading="lazy" width="640" height="360" />
+          @else
+            <span class="project-card__initial">{{ project.title.slice(0, 1).toUpperCase() }}</span>
+          @endif
+        </a>
+        <div class="project-card__body">
+          <div class="project-card__meta">
+            @if(project.featured)
+              <span class="badge badge--accent">Вибраний</span>
+            @endif
+            <time>{{ project.createdAt }}</time>
+          </div>
+          <h2 class="project-card__title"><a href="/projects/{{ project.slug }}">{{ project.title }}</a></h2>
+          <p class="project-card__text">{{ project.description }}</p>
+          @if(project.tags && project.tags.length)
+            <ul class="tag-list" aria-label="Технології">
+              @each(tag in project.tags.slice(0, 4))
+                <li>{{ tag }}</li>
+              @endeach
+            </ul>
+          @endif
+        </div>
+      </article>
+    @endeach
+  </div>
+  @if(totalPages > 1)
+    <nav class="pagination" aria-label="Сторінки проєктів">
+      <span class="pagination__summary">Сторінка {{ page }} з {{ totalPages }}</span>
+      <ul class="pagination__list">
+        @if(page > 1)
+          <li><a class="pagination__link pagination__link--nav" href="/projects?page={{ page - 1 }}&search={{ encodeURIComponent(search) }}" rel="prev" aria-label="Попередня сторінка">&#8592;</a></li>
+        @else
+          <li><span class="pagination__link pagination__link--nav pagination__link--disabled" aria-disabled="true">&#8592;</span></li>
+        @endif
+        @each(pageNumber in pageNumbers)
+          <li>
+            @if(pageNumber === page)
+              <span class="pagination__link is-current" aria-current="page">{{ pageNumber }}</span>
+            @else
+              <a class="pagination__link" href="/projects?page={{ pageNumber }}&search={{ encodeURIComponent(search) }}">{{ pageNumber }}</a>
+            @endif
+          </li>
+        @endeach
+        @if(page < totalPages)
+          <li><a class="pagination__link pagination__link--nav" href="/projects?page={{ page + 1 }}&search={{ encodeURIComponent(search) }}" rel="next" aria-label="Наступна сторінка">&#8594;</a></li>
+        @else
+          <li><span class="pagination__link pagination__link--nav pagination__link--disabled" aria-disabled="true">&#8594;</span></li>
+        @endif
+      </ul>
+    </nav>
+  @endif
+@else
+  <div class="empty"><h2>Нічого не знайдено</h2><p>Спробуй інший запит або скинь фільтр.</p><a class="button button--ghost" href="/projects">Усі проєкти</a></div>
+@endif
 @end

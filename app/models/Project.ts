@@ -1,44 +1,43 @@
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column } from "@adonisjs/lucid/orm";
+import { DateTime } from "luxon";
 
 export default class Project extends BaseModel {
-  static useSoftDelete = false
-
   @column({ isPrimary: true })
-  declare id: number
+  declare id: number;
 
   @column()
-  declare title: string
+  declare title: string;
 
-  @column({ unique: true })
-  declare slug: string
+  @column()
+  declare slug: string;
 
-  @column({ default: '' })
-  declare description: string
+  @column()
+  declare description: string;
 
-  @column({ default: '' })
-  declare url: string
+  @column()
+  declare url: string;
 
-  @column({ default: '' })
-  declare repoUrl: string | null
+  @column()
+  declare repoUrl: string | null;
 
-  @column({ default: '' })
-  declare image: string
+  @column()
+  declare image: string;
 
-  @column({ default: '' })
-  declare tags: string
+  @column()
+  declare tags: string;
 
-  @column({ default: 0 })
-  declare featured: number
+  @column()
+  declare featured: number;
 
-  @column({ default: 1 })
-  declare isActive: number
+  @column()
+  declare isActive: number;
 
-  @column({ default: 0 })
-  declare sortOrder: number
+  @column()
+  declare sortOrder: number;
 
   @column.dateTime({ autoCreate: true })
-  declare createdAt: Date
+  declare createdAt: DateTime;
 
-  @column.dateTime({ autoUpdate: true })
-  declare updatedAt: Date | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null;
 }

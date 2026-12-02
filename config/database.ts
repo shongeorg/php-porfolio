@@ -1,40 +1,40 @@
-import env from '#start/env'
-import app from '@adonisjs/core/services/app'
-import { defineConfig } from '@adonisjs/lucid'
+import env from "#start/env";
+import app from "@adonisjs/core/services/app";
+import { defineConfig } from "@adonisjs/lucid";
 
 const dbConfig = defineConfig({
   /**
    * Default connection used for all queries.
    */
-  connection: 'sqlite',
+  connection: "sqlite",
 
   /**
    * Pretty-print SQL debug output in development logs.
    */
-  prettyPrintDebugQueries: true,
+  prettyPrintDebugQueries: false,
 
   connections: {
     /**
      * SQLite connection (default).
      */
     sqlite: {
-      client: 'better-sqlite3',
+      client: "better-sqlite3",
       connection: {
-        filename: app.makePath(env.get('DB_DATABASE')),
+        filename: app.makePath(env.get("DB_DATABASE")),
       },
       useNullAsDefault: true,
       migrations: {
         naturalSort: true,
-        paths: ['database/migrations'],
+        paths: ["database/migrations"],
       },
       schemaGeneration: {
         enabled: true,
-        rulesPaths: ['./database/schema_rules.js'],
+        rulesPaths: ["./database/schema_rules.js"],
       },
       /**
        * Emit SQL queries to the logger in development.
        */
-      debug: app.inDev,
+      debug: false,
     },
 
     /**
@@ -58,7 +58,7 @@ const dbConfig = defineConfig({
     //     enabled: true,
     //     rulesPaths: ['./database/schema_rules.js'],
     //   },
-    //   debug: app.inDev,
+    //   debug: false,
     // },
 
     /**
@@ -82,7 +82,7 @@ const dbConfig = defineConfig({
     //     enabled: true,
     //     rulesPaths: ['./database/schema_rules.js'],
     //   },
-    //   debug: app.inDev,
+    //   debug: false,
     // },
 
     /**
@@ -106,7 +106,7 @@ const dbConfig = defineConfig({
     //     enabled: true,
     //     rulesPaths: ['./database/schema_rules.js'],
     //   },
-    //   debug: app.inDev,
+    //   debug: false,
     // },
 
     /**
@@ -128,9 +128,9 @@ const dbConfig = defineConfig({
     //     enabled: true,
     //     rulesPaths: ['./database/schema_rules.js'],
     //   },
-    //   debug: app.inDev,
+    //   debug: false,
     // },
   },
-})
+});
 
-export default dbConfig
+export default dbConfig;

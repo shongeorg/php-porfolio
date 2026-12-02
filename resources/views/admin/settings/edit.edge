@@ -1,0 +1,14 @@
+@layouts.app({ title: 'Налаштування' })
+<div class="page-head">
+  <div><p class="eyebrow">Адмінка</p><h1>Налаштування</h1><p class="page-head__lead">Основна інформація, яка відображається на сайті.</p></div>
+</div>
+<section class="panel">
+  <form method="POST" action="/admin/settings" class="form-grid">
+    {{ csrfField() }}
+    <label class="field"><span class="field__label">Назва сайту</span><input class="field__input" name="siteTitle" value="{{ values.siteTitle }}" required /></label>
+    <label class="field"><span class="field__label">Короткий опис</span><input class="field__input" name="siteTagline" value="{{ values.siteTagline }}" required /></label>
+    <label class="field"><span class="field__label">GitHub username</span><input class="field__input" name="githubUsername" value="{{ values.githubUsername }}" required /></label>
+    <div class="page__actions field--full"><button class="button" type="submit">Зберегти налаштування</button></div>
+  </form>
+</section>
+@end

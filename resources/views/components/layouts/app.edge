@@ -1,55 +1,87 @@
-{{--
-  Top-level app navigation. Add an entry here for every new area of your
-  app, and it shows up in the navigation bar with its active state handled.
---}}
-@let(nav = [{ label: 'Головна', route: 'home', icon: 'lucide:house' }])
-@let(pageTitle = $props.get('title'))
+﻿@let(pageTitle = $props.get('title', 'Portfolio'))
+@let(settings = $props.get('settings', {}))
+@let(siteTitle = settings.site_title || 'Portfolio')
+@let(ownerRole = settings.owner_role || 'Full-stack розробник')
 <!DOCTYPE html>
-<html
-  lang="en-us"
-  data-theme="{{
-    request.plainCookie('app_theme', {
-      defaultValue: 'light',
-      encoded: false,
-    })
-  }}"
->
+<html lang="uk" data-theme="{{ request.plainCookie('app_theme', { defaultValue: settings.theme || 'light', encoded: false }) }}" style="--accent: {{ settings.accent || '#e8572a' }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ pageTitle ? `${pageTitle} - AdonisJS` : 'AdonisJS — Starter Kit' }}</title>
+    <meta name="theme-color" content="{{ settings.accent || '#e8572a' }}" />
+    <meta name="description" content="{{ settings.site_description || settings.site_tagline || 'Особисте портфоліо розробника' }}" />
+    <title>{{ pageTitle }} — {{ siteTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('dumper')
   </head>
   <body>
-    <header class="header header--bar">
-      <div class="header__inner">
-        @!logo({ size: 28 })
-        <div class="header__right">
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="/">
+          <span class="brand__mark" aria-hidden="true">P</span>
+          <span class="brand__text"><strong>{{ siteTitle }}</strong><small>{{ ownerRole }}</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Головна навігація">
+          <ul>
+            <li><a href="/">Головна</a></li>
+            <li><a href="/projects">Проєкти</a></li>
+            <li><a href="/github">GitHub</a></li>
+            <li><a href="/about">Про мене</a></li>
+          </ul>
+        </nav>
+        <div class="site-header__actions">
           @!themeToggle()
-          @form({ route: 'session.destroy', method: 'POST' })
-            <button type="submit" class="btn btn--secondary btn--sm">
-              @svg('lucide:log-out', { width: 15, height: 15 })
-              Log ou
-            </button>
-          @end
+          @if(auth?.user)
+            <a class="button button--ghost button--small" href="/admin">Панель</a>
+          @else
+            <a class="button button--ghost button--small" href="/admin/login">Вхід</a>
+          @endif
         </div>
       </div>
     </header>
-
-    <nav class="subnav">
-      <div class="subnav__inner">
-        @each(item in nav)
-          @navLink({ route: item.route, class: 'subnav__item' })
-            @if(item.icon)
-              @svg(item.icon, { width: 14, height: 14 })
-            @end
-            {{ item.label }}
-          @end
-        @end
+    @if(auth?.user)
+      <div class="admin-bar">
+        <div class="wrap admin-bar__inner">
+          <nav aria-label="Адміністрування">
+            <ul class="admin-nav">
+              <li><a href="/admin">Панель</a></li>
+              <li><a href="/admin/projects">Проєкти</a></li>
+              <li><a href="/admin/settings">Налаштування</a></li>
+              <li><a href="/admin/activity">Журнал</a></li>
+            </ul>
+          </nav>
+          <div class="admin-bar__actions">
+            <a class="text-link text-link--muted" href="/">На сайт ↗</a>
+            <form action="/admin/logout" method="POST">
+              {{ csrfField() }}
+              <button class="button button--ghost button--small" type="submit">Вийти</button>
+            </form>
+          </div>
+        </div>
       </div>
-    </nav>
-
-    <div class="app-main">{{{ await $slots.main() }}}</div>
+    @endif
+    <main id="main" class="main">
+      <div class="wrap">
+        {{{ await $slots.main() }}}
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <div class="site-footer__brand">
+          <strong>{{ siteTitle }}</strong>
+          <p>{{ settings.site_tagline || '' }}</p>
+        </div>
+        <div class="site-footer__links">
+          <a href="/projects">Проєкти</a>
+          <a href="/github">GitHub</a>
+          <a href="/about">Про мене</a>
+          <a href="/sitemap.xml">Карта сайту</a>
+          @if(settings.github_username)
+            <a href="https://github.com/{{ settings.github_username }}" target="_blank" rel="noopener noreferrer">&#64;{{ settings.github_username }}</a>
+          @endif
+        </div>
+        <p class="site-footer__note">© {{ new Date().getFullYear() }} · TypeScript · AdonisJS</p>
+      </div>
+    </footer>
   </body>
 </html>

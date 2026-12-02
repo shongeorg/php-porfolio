@@ -1,14 +1,11 @@
-import { validator } from '@adonisjs/core/validator'
-import { rules } from '@vinejs/vine'
+import vine from "@vinejs/vine";
 
-export default validator(
-  async (v) => {
-    v.required('siteTitle', 'Заголовок сайту обовязковий')
-    v.required('siteTagline', 'Теглайн сайту обовязковий')
-    v.required('githubUsername', 'Username GitHub обовязковий')
-  },
-  (context) => {
-    context.source = context.source || {}
-    return context.source
-  }
-)
+const settingsValidator = vine.compile(
+  vine.object({
+    siteTitle: vine.string().trim().minLength(1),
+    siteTagline: vine.string().trim().minLength(1),
+    githubUsername: vine.string().trim().minLength(1),
+  }),
+);
+
+export default settingsValidator;

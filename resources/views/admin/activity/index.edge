@@ -1,0 +1,30 @@
+@layouts.app({ title: 'Журнал дій' })
+<div class="page-head">
+  <div><p class="eyebrow">Адмінка</p><h1>Журнал дій</h1><p class="page-head__lead">Історія змін у панелі керування.</p></div>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Дата</th><th>Користувач</th><th>Дія</th><th>Об'єкт</th><th>Деталі</th></tr></thead>
+    <tbody>
+      @if(logs.length)
+        @each(log in logs)
+          <tr><td>{{ log.createdAt }}</td><td>{{ log.actor }}</td><td>{{ log.action }}</td><td>{{ log.entity }}</td><td>{{ log.details }}</td></tr>
+        @endeach
+      @else
+        <tr><td colspan="5">Записів поки немає.</td></tr>
+      @endif
+    </tbody>
+  </table>
+</div>
+@if(totalPages > 1)
+  <nav class="pagination" aria-label="Пагінація">
+    @if(page > 1)
+      <a class="button button--ghost button--small" href="/admin/activity?page={{ page - 1 }}">← Назад</a>
+    @endif
+    <span class="pagination__current">{{ page }} / {{ totalPages }}</span>
+    @if(page < totalPages)
+      <a class="button button--ghost button--small" href="/admin/activity?page={{ page + 1 }}">Далі →</a>
+    @endif
+  </nav>
+@endif
+@end

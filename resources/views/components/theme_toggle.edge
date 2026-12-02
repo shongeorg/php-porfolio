@@ -5,21 +5,12 @@
 
 <button
   type="button"
-  class="iconbtn"
+  class="icon-button"
   data-initial-theme="{{ currentTheme }}"
   x-data="themeToggle"
   x-bind:aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
   x-bind:title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
   x-on:click="toggle"
 >
-  @svg('lucide:sun', {
-    width: 16,
-    height: 16,
-    class: 'themetoggle__icon themetoggle__icon--sun',
-  })
-  @svg('lucide:moon', {
-    width: 16,
-    height: 16,
-    class: 'themetoggle__icon themetoggle__icon--moon',
-  })
+  <span aria-hidden="true" x-text="theme === 'dark' ? '\u2600' : '\u263e'"></span>
 </button>
