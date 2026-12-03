@@ -1,4 +1,4 @@
-import { defineConfig } from '@adonisjs/static'
+import { defineConfig } from "@adonisjs/static";
 
 /**
  * Configuration options to tweak the static files middleware.
@@ -18,7 +18,7 @@ const staticServerConfig = defineConfig({
    * skips the filesystem and goes to your routes. Add the path of each
    * file or folder that you put in the "public" directory.
    */
-  prefixes: ['/assets', '/favicon.ico', '/robots.txt'],
+  prefixes: ["/assets", "/favicon.ico", "/robots.txt"],
 
   /**
    * Enable ETag headers for static files.
@@ -39,7 +39,7 @@ const staticServerConfig = defineConfig({
    * Serve dotfiles normally with the allow mode.
    * Reject access to dotfiles with deny mode (403).
    */
-  dotFiles: 'ignore',
-})
+  dotFiles: "ignore",
+});
 
-export default staticServerConfig
+export default staticServerConfig;

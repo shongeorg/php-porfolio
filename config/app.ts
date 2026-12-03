@@ -1,13 +1,13 @@
-import env from '#start/env'
-import app from '@adonisjs/core/services/app'
-import { defineConfig } from '@adonisjs/core/http'
+import env from "#start/env";
+import app from "@adonisjs/core/services/app";
+import { defineConfig } from "@adonisjs/core/http";
 
 /**
  * The app URL can be used in various places where you want to create absolute
  * URLs to your application. For example, when sending emails, images should
  * use absolute URLs.
  */
-export const appUrl = env.get('APP_URL')
+export const appUrl = env.get("APP_URL");
 
 /**
  * The configuration settings used by the HTTP server
@@ -33,7 +33,7 @@ export const http = defineConfig({
   useAsyncLocalStorage: false,
 
   router: {
-    matcher: 'tree',
+    matcher: "tree",
   },
 
   /**
@@ -58,19 +58,19 @@ export const http = defineConfig({
      * The domain for which the cookie is valid.
      * Empty string means the cookie is valid for the current domain only.
      */
-    domain: '',
+    domain: "",
 
     /**
      * The path for which the cookie is valid.
      * The cookie is accessible for all routes when the value is '/'.
      */
-    path: '/',
+    path: "/",
 
     /**
      * Maximum age of the cookie.
      * After this time, the cookie will expire.
      */
-    maxAge: '2h',
+    maxAge: "2h",
 
     /**
      * When true, the cookie is only accessible via HTTP(S) and not
@@ -89,6 +89,6 @@ export const http = defineConfig({
      * This setting provides reasonable security while allowing some cross-site
      * usage (value: 'lax').
      */
-    sameSite: 'lax',
+    sameSite: "lax",
   },
-})
+});

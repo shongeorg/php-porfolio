@@ -1,4 +1,4 @@
-import { defineConfig } from '@adonisjs/core/bodyparser'
+import { defineConfig } from "@adonisjs/core/bodyparser";
 
 /**
  * Body parser configuration.
@@ -10,7 +10,7 @@ const bodyParserConfig = defineConfig({
    * The bodyparser middleware will parse the request body
    * for the following HTTP methods.
    */
-  allowedMethods: ['POST', 'PUT', 'PATCH', 'DELETE', 'QUERY'],
+  allowedMethods: ["POST", "PUT", "PATCH", "DELETE", "QUERY"],
 
   /**
    * Config for the "application/x-www-form-urlencoded"
@@ -31,7 +31,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Content types that should be parsed as form data.
      */
-    types: ['application/x-www-form-urlencoded'],
+    types: ["application/x-www-form-urlencoded"],
   },
 
   /**
@@ -54,10 +54,10 @@ const bodyParserConfig = defineConfig({
      * Includes standard JSON and various JSON-based API formats.
      */
     types: [
-      'application/json',
-      'application/json-patch+json',
-      'application/vnd.api+json',
-      'application/csp-report',
+      "application/json",
+      "application/json-patch+json",
+      "application/vnd.api+json",
+      "application/csp-report",
     ],
   },
 
@@ -94,13 +94,13 @@ const bodyParserConfig = defineConfig({
      * Maximum limit of data to parse including all files
      * and fields
      */
-    limit: '20mb',
+    limit: "20mb",
 
     /**
      * Content types that should be parsed as multipart form data.
      */
-    types: ['multipart/form-data'],
+    types: ["multipart/form-data"],
   },
-})
+});
 
-export default bodyParserConfig
+export default bodyParserConfig;

@@ -1,6 +1,6 @@
-import env from '#start/env'
-import app from '@adonisjs/core/services/app'
-import { defineConfig, syncDestination, targets } from '@adonisjs/core/logger'
+import env from "#start/env";
+import app from "@adonisjs/core/services/app";
+import { defineConfig, syncDestination, targets } from "@adonisjs/core/logger";
 
 /**
  * Logger configuration.
@@ -10,7 +10,7 @@ const loggerConfig = defineConfig({
   /**
    * The default logger to use for logging messages.
    */
-  default: 'app',
+  default: "app",
 
   loggers: {
     /**
@@ -26,13 +26,13 @@ const loggerConfig = defineConfig({
        * Logger name that appears in log entries.
        * Useful for identifying the source of logs.
        */
-      name: env.get('APP_NAME'),
+      name: env.get("APP_NAME"),
 
       /**
        * Minimum log level to record.
        * Levels: trace, debug, info, warn, error, fatal
        */
-      level: env.get('LOG_LEVEL'),
+      level: env.get("LOG_LEVEL"),
 
       /**
        * Synchronous destination for logs in development.
@@ -53,14 +53,14 @@ const loggerConfig = defineConfig({
       },
     },
   },
-})
+});
 
-export default loggerConfig
+export default loggerConfig;
 
 /**
  * Inferring types for the list of loggers you have configured
  * in your application.
  */
-declare module '@adonisjs/core/types' {
+declare module "@adonisjs/core/types" {
   export interface LoggersList extends InferLoggers<typeof loggerConfig> {}
 }

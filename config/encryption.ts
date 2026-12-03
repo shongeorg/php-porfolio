@@ -1,5 +1,5 @@
-import env from '#start/env'
-import { defineConfig, drivers } from '@adonisjs/core/encryption'
+import env from "#start/env";
+import { defineConfig, drivers } from "@adonisjs/core/encryption";
 
 /**
  * Encryption configuration.
@@ -10,7 +10,7 @@ const encryptionConfig = defineConfig({
   /**
    * The default encryption driver to use.
    */
-  default: 'gcm',
+  default: "gcm",
 
   /**
    * List of available encryptors and their configuration.
@@ -27,23 +27,23 @@ const encryptionConfig = defineConfig({
        * Multiple keys can be provided for key rotation.
        * The first key is used for encryption, all keys are tried for decryption.
        */
-      keys: [env.get('APP_KEY')],
+      keys: [env.get("APP_KEY")],
 
       /**
        * Unique identifier for this encryption driver.
        * Used when multiple encryption methods are configured.
        */
-      id: 'gcm',
+      id: "gcm",
     }),
   },
-})
+});
 
-export default encryptionConfig
+export default encryptionConfig;
 
 /**
  * Inferring types for the list of encryptors you have configured
  * in your application.
  */
-declare module '@adonisjs/core/types' {
+declare module "@adonisjs/core/types" {
   export interface EncryptorsList extends InferEncryptors<typeof encryptionConfig> {}
 }

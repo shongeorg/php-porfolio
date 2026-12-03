@@ -1,6 +1,6 @@
-import env from '#start/env'
-import app from '@adonisjs/core/services/app'
-import { defineConfig, stores } from '@adonisjs/session'
+import env from "#start/env";
+import app from "@adonisjs/core/services/app";
+import { defineConfig, stores } from "@adonisjs/session";
 
 /**
  * Session configuration.
@@ -15,7 +15,7 @@ const sessionConfig = defineConfig({
   /**
    * The name of the cookie used to store the session ID.
    */
-  cookieName: 'adonis-session',
+  cookieName: "adonis-session",
 
   /**
    * When set to true, the session id cookie will be deleted
@@ -27,7 +27,7 @@ const sessionConfig = defineConfig({
    * Define how long to keep the session data alive without
    * any activity.
    */
-  age: '2h',
+  age: "2h",
 
   /**
    * Configuration for session cookie and the
@@ -38,7 +38,7 @@ const sessionConfig = defineConfig({
      * The path for which the cookie is valid.
      * The cookie is accessible for all routes when the value is '/'.
      */
-    path: '/',
+    path: "/",
 
     /**
      * When true, the cookie is only accessible via HTTP(S) and not
@@ -57,7 +57,7 @@ const sessionConfig = defineConfig({
      * This setting provides reasonable security while allowing some cross-site
      * usage (value: 'lax').
      */
-    sameSite: 'lax',
+    sameSite: "lax",
   },
 
   /**
@@ -65,7 +65,7 @@ const sessionConfig = defineConfig({
    * variable in order to infer the store name without any
    * errors.
    */
-  store: env.get('SESSION_DRIVER'),
+  store: env.get("SESSION_DRIVER"),
 
   /**
    * List of configured stores. Refer documentation to see
@@ -82,6 +82,6 @@ const sessionConfig = defineConfig({
      */
     database: stores.database(),
   },
-})
+});
 
-export default sessionConfig
+export default sessionConfig;

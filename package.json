@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "26.14.0"
   },
   "imports": {
     "#controllers/*": "./app/controllers/*.ts",
@@ -29,6 +29,9 @@
     "test": "node ace test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "migrate": "node ace migration:run",
+    "migrate:rollback": "node ace migration:rollback",
+    "migrate:status": "node ace migration:status",
     "seed": "node ace db:seed"
   },
   "devDependencies": {

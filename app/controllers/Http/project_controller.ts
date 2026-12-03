@@ -15,32 +15,29 @@ function serializeProject(project: Project) {
 
 export default class ProjectController {
   async index({ view, request }: HttpContext) {
-    const qs = request.qs()
-    const requestedPage = Math.max(1, Number(qs.page) || 1)
-    const perPage = 9
-    const search = typeof qs.search === "string" ? qs.search.trim() : ""
-    const query = Project.query().where("is_active", 1)
+    const qs = request.qs();
+    const requestedPage = Math.max(1, Number(qs.page) || 1);
+    const perPage = 9;
+    const search = typeof qs.search === "string" ? qs.search.trim() : "";
+    const query = Project.query().where("is_active", 1);
 
     if (search) {
       query.where((builder) => {
         builder
           .where("title", "like", "%" + search + "%")
-          .orWhere("description", "like", "%" + search + "%")
-      })
+          .orWhere("description", "like", "%" + search + "%");
+      });
     }
 
-    const [rows, count] = await Promise.all([
-      Setting.all(),
-      query.clone().count("* as total"),
-    ])
-    const settings = Object.fromEntries(rows.map(({ key, value }) => [key, value]))
-    const total = Number(count[0]?.$extras.total || 0)
-    const totalPages = Math.max(1, Math.ceil(total / perPage))
-    const page = Math.min(requestedPage, totalPages)
+    const [rows, count] = await Promise.all([Setting.all(), query.clone().count("* as total")]);
+    const settings = Object.fromEntries(rows.map(({ key, value }) => [key, value]));
+    const total = Number(count[0]?.$extras.total || 0);
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const page = Math.min(requestedPage, totalPages);
     const projects = await query
       .orderBy("featured", "desc")
       .orderBy("sort_order", "asc")
-      .forPage(page, perPage)
+      .forPage(page, perPage);
 
     return view.render("pages/projects", {
       projects: projects.map(serializeProject),
@@ -50,7 +47,7 @@ export default class ProjectController {
       total,
       search,
       settings,
-    })
+    });
   }
   async show({ params, view, response }: HttpContext) {
     const [project, rows] = await Promise.all([Project.findBy("slug", params.slug), Setting.all()]);

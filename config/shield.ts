@@ -1,4 +1,4 @@
-import { defineConfig } from '@adonisjs/shield'
+import { defineConfig } from "@adonisjs/shield";
 
 /**
  * Security configuration using Shield.
@@ -57,7 +57,7 @@ const shieldConfig = defineConfig({
      * HTTP methods that require CSRF token validation.
      * GET, HEAD, and OPTIONS are safe methods and don't need protection.
      */
-    methods: ['POST', 'PUT', 'PATCH', 'DELETE'],
+    methods: ["POST", "PUT", "PATCH", "DELETE"],
   },
 
   /**
@@ -76,7 +76,7 @@ const shieldConfig = defineConfig({
      * It can block all framing with 'DENY' or allow same-origin framing
      * with 'SAMEORIGIN'.
      */
-    action: 'DENY',
+    action: "DENY",
   },
 
   /**
@@ -93,7 +93,7 @@ const shieldConfig = defineConfig({
      * How long browsers should remember to use HTTPS.
      * After this period, browsers may try HTTP again.
      */
-    maxAge: '180 days',
+    maxAge: "180 days",
   },
 
   /**
@@ -107,6 +107,6 @@ const shieldConfig = defineConfig({
      */
     enabled: true,
   },
-})
+});
 
-export default shieldConfig
+export default shieldConfig;
