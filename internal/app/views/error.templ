@@ -1,0 +1,12 @@
+package views
+
+templ ServerErrorPage(d NotFoundData) {
+	@layout(d.Meta) {
+		<section class="empty">
+			<span class="eyebrow">500</span>
+			<h1>Внутрішня помилка сервера</h1>
+			<p>Щось пішло не так. Спробуйте ще раз або поверніться на головну.</p>
+			<a class="button" href="/">На головну</a>
+		</section>
+	}
+}

@@ -1,0 +1,256 @@
+package views
+
+templ LoginPage(d LoginData) {
+	<!DOCTYPE html>
+	<html lang="uk" data-theme={ d.Theme }>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ d.Title } — Portfolio</title>
+			<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+			<link rel="stylesheet" href="/css/app.css"/>
+			<script src="/js/htmx.min.js" defer></script>
+			<script src="/js/app.js" defer></script>
+		</head>
+		<body>
+			<main class="auth">
+				<section class="auth__form-col">
+					<a class="brand" href="/">
+						<span class="brand__mark">P</span>
+						<span class="brand__text"><strong>Portfolio</strong><small>Адміністрування</small></span>
+					</a>
+					<div class="auth__form-wrap">
+						@flash(d.FlashNotice, d.FlashError)
+						<h1 class="auth__title">{ d.Title }</h1>
+						<p class="auth__sub">Увійдіть, щоб керувати портфоліо.</p>
+						<form class="auth__form" method="POST" action="/admin/login">
+							<input type="hidden" name="csrf_token" value={ d.CSRF }/>
+							<label class="field">
+								<span class="field__label">Логін</span>
+								<input class="field__input" name="username" type="text" autocomplete="username" required/>
+							</label>
+							<label class="field">
+								<span class="field__label">Пароль</span>
+								<input class="field__input" name="password" type="password" autocomplete="current-password" required/>
+							</label>
+							<button class="button button--full" type="submit">Увійти</button>
+						</form>
+						<p class="auth__foot"><a class="il" href="/">Повернутися на сайт</a></p>
+					</div>
+				</section>
+				<aside class="auth__aside">
+					<div class="auth__aside-top">
+						@themeToggle(d.Theme)
+					</div>
+					<p class="auth__quote">Портфоліо — це не просто список робіт. Це історія рішень, досвіду та інженерного підходу.</p>
+					<div>
+						<p class="pitch__t">Панель керування</p>
+						<p class="pitch__p">Керуйте проєктами, інформацією профілю та налаштуваннями сайту.</p>
+					</div>
+				</aside>
+			</main>
+		</body>
+	</html>
+}
+
+templ DashboardPage(d DashboardData) {
+	@layout(d.Meta) {
+		<div class="page-head">
+			<div><p class="eyebrow">Адмінка</p><h1>Панель</h1><p class="page-head__lead">Огляд портфоліо, останні проєкти та журнал дій.</p></div>
+			<div class="page-head__side"><a class="button" href="/admin/projects/new">＋ Новий проєкт</a></div>
+		</div>
+		<div class="stat-grid">
+			<article class="stat-card"><span class="stat-card__label">Усього проєктів</span><strong class="stat-card__value">{ d.TotalProjects }</strong><span class="stat-card__hint">у базі</span></article>
+			<article class="stat-card"><span class="stat-card__label">Активних</span><strong class="stat-card__value">{ d.ActiveProjects }</strong><span class="stat-card__hint">видно на сайті</span></article>
+			<article class="stat-card"><span class="stat-card__label">Вибраних</span><strong class="stat-card__value">{ d.FeaturedProjects }</strong><span class="stat-card__hint">пріоритетні роботи</span></article>
+			<article class="stat-card"><span class="stat-card__label">Налаштувань</span><strong class="stat-card__value">{ d.TotalSettings }</strong><span class="stat-card__hint">параметри сайту</span></article>
+		</div>
+		<div class="dashboard-grid">
+			<section class="panel">
+				<div class="panel__head"><h2>Останні проєкти</h2><a class="text-link" href="/admin/projects">Усі проєкти ↗</a></div>
+				<div class="table-wrap">
+					<table class="table">
+						<thead><tr><th>Проєкт</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+						<tbody>
+							if len(d.RecentProjects) > 0 {
+								for _, project := range d.RecentProjects {
+									<tr>
+										<td><div class="table-project"><span class="table-project__thumb">{ project.Initial }</span><span><a href={ "/admin/projects/" + itoa(project.ID) + "/edit" }>{ project.Title }</a><small>/{ project.Slug }</small></span></div></td>
+										<td>
+											if project.IsActive {
+												<span class="status status--ok">Активний</span>
+											} else {
+												<span class="status status--muted">Чернетка</span>
+											}
+										</td>
+										<td>{ project.SortOrder }</td>
+										<td><div class="table__actions"><a class="icon-button" href={ "/admin/projects/" + itoa(project.ID) + "/edit" } title="Редагувати">↗</a></div></td>
+									</tr>
+								}
+							} else {
+								<tr><td colspan="4">Проєктів ще немає.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</section>
+			<aside class="panel">
+				<div class="panel__head"><h2>Останні дії</h2><a class="text-link" href="/admin/activity">Журнал ↗</a></div>
+				if len(d.RecentActivity) > 0 {
+					<ol class="timeline">
+						for _, activity := range d.RecentActivity {
+							<li class="timeline__item"><span class="timeline__dot" aria-hidden="true"></span><div><strong>{ activity.Action }</strong><span class="muted">{ activity.Actor } · { activity.Details }</span><time>{ activity.CreatedAt }</time></div></li>
+						}
+					</ol>
+				} else {
+					<p class="muted">Журнал порожній.</p>
+				}
+			</aside>
+		</div>
+	}
+}
+
+templ AdminProjectsPage(d AdminProjectsData) {
+	@layout(d.Meta) {
+		<div class="page-head">
+			<div><p class="eyebrow">Адмінка</p><h1>Проєкти</h1><p class="page-head__lead">Керування проєктами портфоліо.</p></div>
+			<div class="page-head__side"><a class="button" href="/admin/projects/new">＋ Новий проєкт</a></div>
+		</div>
+		<div class="table-wrap">
+			<table class="table">
+				<thead><tr><th>Проєкт</th><th>Технології</th><th>Статус</th><th>Порядок</th><th></th></tr></thead>
+				<tbody>
+					if len(d.Projects) > 0 {
+						for _, project := range d.Projects {
+							<tr>
+								<td><div class="table-project"><span class="table-project__thumb">{ project.Initial }</span><span><a href={ "/admin/projects/" + itoa(project.ID) + "/edit" }>{ project.Title }</a><small>/{ project.Slug }</small></span></div></td>
+								<td><span class="muted">{ tagsOrDash(project.Tags) }</span></td>
+								<td>
+									if project.IsActive {
+										<span class="status status--ok">Активний</span>
+									} else {
+										<span class="status status--muted">Чернетка</span>
+									}
+									if project.Featured {
+										<span class="status status--info">Вибраний</span>
+									}
+								</td>
+								<td>{ project.SortOrder }</td>
+								<td>
+									<div class="table__actions">
+										<a class="icon-button" href={ "/projects/" + project.Slug } target="_blank" rel="noopener noreferrer" title="Переглянути">↗</a>
+										<a class="icon-button" href={ "/admin/projects/" + itoa(project.ID) + "/edit" } title="Редагувати">✎</a>
+										<form method="POST" action={ "/admin/projects/" + itoa(project.ID) + "/delete" }>
+											<input type="hidden" name="csrf_token" value={ d.Meta.CSRF }/>
+											<button class="icon-button icon-button--danger" type="submit" title="Видалити">×</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						}
+					} else {
+						<tr><td colspan="5">Проєктів ще немає.</td></tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+templ ProjectFormPage(d ProjectFormData) {
+	@layout(d.Meta) {
+		if d.IsEdit {
+			<div class="page-head">
+				<div><p class="eyebrow">Адмінка / Проєкти</p><h1>Редагувати проєкт</h1><p class="page-head__lead">{ d.Project.Title }</p></div>
+				<div class="page-head__side"><a class="button button--ghost" href="/admin/projects">← До проєктів</a></div>
+			</div>
+			<section class="panel">
+				@projectForm(d, "/admin/projects/"+itoa(d.Project.ID), "Зберегти зміни")
+			</section>
+		} else {
+			<div class="page-head">
+				<div><p class="eyebrow">Адмінка / Проєкти</p><h1>Новий проєкт</h1><p class="page-head__lead">Додай роботу до портфоліо.</p></div>
+				<div class="page-head__side"><a class="button button--ghost" href="/admin/projects">← До проєктів</a></div>
+			</div>
+			<section class="panel">
+				@projectForm(d, "/admin/projects", "Створити проєкт")
+			</section>
+		}
+	}
+}
+
+templ projectForm(d ProjectFormData, action, submit string) {
+	<form method="POST" action={ action } class="form-grid">
+		<input type="hidden" name="csrf_token" value={ d.Meta.CSRF }/>
+		<label class="field"><span class="field__label">Назва</span><input class="field__input" name="title" value={ d.Values.Title } required/>@fieldError(d.Errors["title"])</label>
+		<label class="field"><span class="field__label">Slug</span><input class="field__input" name="slug" value={ d.Values.Slug } required/>@fieldError(d.Errors["slug"])</label>
+		<label class="field field--full"><span class="field__label">Опис</span><textarea class="field__input" name="description" rows="5">{ d.Values.Description }</textarea></label>
+		<label class="field"><span class="field__label">Посилання на демо</span><input class="field__input" name="url" type="url" value={ d.Values.URL }/></label>
+		<label class="field"><span class="field__label">GitHub репозиторій</span><input class="field__input" name="repoUrl" type="url" value={ d.Values.RepoURL }/></label>
+		<label class="field"><span class="field__label">Зображення</span><input class="field__input" name="image" value={ d.Values.Image }/></label>
+		<label class="field"><span class="field__label">Технології через кому</span><input class="field__input" name="tags" value={ d.Values.Tags }/></label>
+		<label class="field"><span class="field__label">Порядок сортування</span><input class="field__input" name="sortOrder" type="number" min="0" value={ itoa(d.Values.SortOrder) }/></label>
+		<label class="field"><span class="field__label">Статус</span><select class="field__input" name="isActive">
+			<option value="1" selected={ d.Values.IsActive }>Активний</option>
+			<option value="0" selected={ !d.Values.IsActive }>Чернетка</option>
+		</select></label>
+		<label class="checkbox-row"><input type="checkbox" name="featured" value="on" checked={ d.Values.Featured }/> Вибраний проєкт</label>
+		<div class="page__actions field--full"><button class="button" type="submit">{ submit }</button><a class="button button--ghost" href="/admin/projects">Скасувати</a></div>
+	</form>
+}
+
+templ SettingsFormPage(d SettingsFormData) {
+	@layout(d.Meta) {
+		<div class="page-head">
+			<div><p class="eyebrow">Адмінка</p><h1>Налаштування</h1><p class="page-head__lead">Основна інформація, яка відображається на сайті.</p></div>
+		</div>
+		<section class="panel">
+			<form method="POST" action="/admin/settings" class="form-grid">
+				<input type="hidden" name="csrf_token" value={ d.Meta.CSRF }/>
+				<label class="field"><span class="field__label">Назва сайту</span><input class="field__input" name="siteTitle" value={ d.Values.SiteTitle } required/>@fieldError(d.Errors["siteTitle"])</label>
+				<label class="field"><span class="field__label">Короткий опис</span><input class="field__input" name="siteTagline" value={ d.Values.SiteTagline } required/>@fieldError(d.Errors["siteTagline"])</label>
+				<label class="field"><span class="field__label">GitHub username</span><input class="field__input" name="githubUsername" value={ d.Values.GitHubUsername } required/>@fieldError(d.Errors["githubUsername"])</label>
+				<div class="page__actions field--full"><button class="button" type="submit">Зберегти налаштування</button></div>
+			</form>
+		</section>
+	}
+}
+
+templ ActivityPage(d ActivityData) {
+	@layout(d.Meta) {
+		<div class="page-head">
+			<div><p class="eyebrow">Адмінка</p><h1>Журнал дій</h1><p class="page-head__lead">Історія змін у панелі керування.</p></div>
+		</div>
+		<div class="table-wrap">
+			<table class="table">
+				<thead><tr><th>Дата</th><th>Користувач</th><th>Дія</th><th>Об'єкт</th><th>Деталі</th></tr></thead>
+				<tbody>
+					if len(d.Logs) > 0 {
+						for _, log := range d.Logs {
+							<tr><td>{ log.CreatedAt }</td><td>{ log.Actor }</td><td>{ log.Action }</td><td>{ log.Entity }</td><td>{ log.Details }</td></tr>
+						}
+					} else {
+						<tr><td colspan="5">Записів поки немає.</td></tr>
+					}
+				</tbody>
+			</table>
+		</div>
+		if d.TotalPages > 1 {
+			<nav class="pagination" aria-label="Пагінація">
+				if d.Page > 1 {
+					<a class="button button--ghost button--small" href={ "/admin/activity?page=" + itoaInt(d.Page-1) }>← Назад</a>
+				}
+				<span class="pagination__current">{ d.Page } / { d.TotalPages }</span>
+				if d.Page < d.TotalPages {
+					<a class="button button--ghost button--small" href={ "/admin/activity?page=" + itoaInt(d.Page+1) }>Далі →</a>
+				}
+			</nav>
+		}
+	}
+}
+
+templ fieldError(msg string) {
+	if msg != "" {
+		<span class="field__error" role="alert">{ msg }</span>
+	}
+}

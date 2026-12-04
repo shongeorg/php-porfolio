@@ -1,33 +1,31 @@
-# Dependencies and AdonisJS build
-node_modules
-build
-.adonisjs
-\#generated/
-tmp/*
-!tmp/.gitkeep
+# Go build
+bin/
+build/
+*.exe
+*.out
 
 # Runtime data
-storage/*.sqlite
+data/
+storage/portfolio.sqlite
 storage/cache/
-storage/uploads/
+storage/uploads/*
+!storage/uploads/.gitkeep
 
 # Secrets
 .env
 .env.local
 .env.production.local
-.env.development.local
 
-# Frontend assets compiled code
-public/assets
+# Session caches / temp
+tmp/*
+!tmp/.gitkeep
 
-# Build tools specific
-npm-debug.log
-yarn-error.log
-
-# Editors specific
+# Editors
+.idea/
+.vscode/
 .fleet
-.idea
-.vscode
+*.swp
 
-# Platform specific
+# Platform
 .DS_Store
+.env.bak
