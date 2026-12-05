@@ -35,6 +35,7 @@ final class Config
     {
         $basePath = rtrim($basePath, '/');
         Env::load($basePath . '/.env');
+        Env::loadAdditional($basePath . '/.env.local');
 
         $storagePath = $basePath . '/storage';
 

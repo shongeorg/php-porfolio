@@ -7,7 +7,7 @@ namespace App\Support;
 /**
  * Minimal .env loader. No external dependency.
  *
- * Real environment variables always take precedence over values in the file.
+ * Real environment variables always take precedence over values in files.
  * Unknown or missing keys never cause runtime errors.
  */
 final class Env
@@ -21,7 +21,19 @@ final class Env
     {
         self::$fileValues = [];
         self::$loaded = true;
+        self::parseFile($path);
+    }
 
+    /**
+     * Merge additional values on top of already-loaded ones (e.g. .env.local).
+     */
+    public static function loadAdditional(string $path): void
+    {
+        self::parseFile($path);
+    }
+
+    private static function parseFile(string $path): void
+    {
         if (!is_file($path) || !is_readable($path)) {
             return;
         }
@@ -37,7 +49,6 @@ final class Env
             if ($line === '' || str_starts_with($line, '#')) {
                 continue;
             }
-
 
             if (str_starts_with($line, 'export ')) {
                 $line = trim(substr($line, 7));
@@ -55,7 +66,6 @@ final class Env
                 continue;
             }
 
-
             if (strlen($value) >= 2) {
                 $first = $value[0];
                 $last = $value[strlen($value) - 1];
@@ -63,7 +73,6 @@ final class Env
                     $value = substr($value, 1, -1);
                 }
             }
-
 
             if (!str_starts_with($value, '"') && !str_starts_with($value, "'")) {
                 $hashPos = strpos($value, ' #');
@@ -78,7 +87,6 @@ final class Env
 
     public static function get(string $key, ?string $default = null): ?string
     {
-
         $env = getenv($key);
         if ($env !== false && $env !== '') {
             return $env;
