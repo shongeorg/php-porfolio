@@ -1,16 +1,19 @@
-# Secrets / локальні конфіги
-.env
-.env.*
 *.local
 .vscode/sftp.json
-opencode.jsonc
-
-# Системні файли
 Thumbs.db
 .DS_Store
-
-# Кеш і логи
 *.log
 data/cache/
-
-.vercel
+storage/cache/*
+!storage/cache/.gitkeep
+storage/portfolio.sqlite
+storage/portfolio.sqlite-*
+storage/logs/*
+!storage/logs/.gitkeep
+node_modules/
+storage/sessions/*
+!storage/sessions/.gitkeep
+storage/uploads/*
+!storage/uploads/.gitkeep
+.agents/
+skills-lock.json

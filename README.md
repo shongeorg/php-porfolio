@@ -1,298 +1,131 @@
-# 🚀 PHP Portfolio — Навчальний проект
+# PHP Portfolio — навчальний проєкт на HTMX
 
-Простий та зрозумілий приклад побудови веб-сайту на чистому PHP з використанням базових архітектурних патернів.
+Чистий PHP 8.3+ портфоліо без фреймворків, без Node-білду, без Docker, без зовнішніх сервісів.
+Сховище даних — SQLite через PDO. Інтерактивність — **HTMX** (server-rendered fragments). Авторизація адмінки — **PHP sessions** (без JWT).
 
----
+## Вимоги
 
-## 📖 Зміст
+- PHP **8.3+** (тестовано на 8.4)
+- Розширення `pdo_sqlite`, `sqlite3`, `mbstring`
+- Нічого іншого. **Composer не потрібен. Node.js не потрібен.** HTMX вендориться локально в `public/vendor/htmx.min.js`.
 
-- [Особливості](#особливості)
-- [Архітектура проекту](#архітектура-проекту)
-- [Логіка роутингу](#логіка-роутингу)
-- [Робота з базою даних](#робота-з-базою-даних)
-- [Структура файлів](#структура-файлів)
-- [Встановлення](#встановлення)
-- [Використання](#використання)
-
----
-
-## ✨ Особливості
-
-- 🔄 **Front Controller** — весь трафік обробляється через `index.php`
-- 🧩 **Компонентний підхід** — reusable header/footer для всіх сторінок
-- 🗄️ **Singleton для БД** — одне підключення на весь запит
-- 🛡️ **PDO з prepared statements** — захист від SQL-ін'єкцій
-- 🎨 **BEM + CSS змінні** — чиста та підтримувана верстка
-- 🔐 **Сесійна аутентифікація** — безпечний вхід в адмінку
-- 📝 **CRUD для проєктів** — повний цикл управління контентом
-
----
-
-## 🏗 Архітектура проекту
-
-Проект побудований за принципом **Front Controller** — це архітектурний патерн, де всі запити проходять через одну точку входу (`index.php`), яка вирішує, яку сторінку відобразити.
-
-```
-┌─────────────┐
-│   Запит     │
-│  ?page=home │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────────┐
-│   index.php     │ ← Front Controller
-│  (роутинг +     │
-│   рендеринг)    │
-└────────┬────────┘
-         │
-    ┌────┴────┬────────────┬──────────┐
-    │         │            │          │
-    ▼         ▼            ▼          ▼
-┌───────┐ ┌───────┐  ┌─────────┐ ┌───────┐
-│header │ │ page  │  │ footer  │ │  DB   │
-│.php   │ │.php   │  │ .php    │ │layer  │
-└───────┘ └───────┘  └─────────┘ └───────┘
+Перевірити:
+```sh
+php -v
+php -m | grep -Ei 'sqlite|mbstring'
 ```
 
----
+## Запуск
 
-## 🧭 Логіка роутингу
-
-Роутинг реалізовано максимально просто та прозоро — через GET-параметр `page`.
-
-### Як це працює:
-
-```php
-// 1. Отримуємо назву сторінки з URL
-$page = $_GET["page"] ?? "portfolio";
-
-// 2. Формуємо ім'я файлу
-$file = $page . ".php";
-
-// 3. Перевіряємо існування та обираємо fallback
-$render_page = PAGE_PATH . (file_exists(PAGE_PATH . $file) ? $file : '404.php');
-
-// 4. Динамічно підключаємо сторінку
-require $render_page;
+```sh
+php -S localhost:3000 -t public
 ```
 
-### Приклади URL:
+Відкрийте `http://localhost:3000/`.
 
-| URL | Сторінка | Файл |
-|-----|----------|------|
-| `/` | portfolio | `pages/portfolio.php` |
-| `/?page=admin` | admin | `pages/admin.php` |
-| `/?page=unknown` | 404 | `pages/404.php` |
+Або через скрипт: `sh scripts/serve.sh`. Головне — запускається саме `php -S localhost:3000 -t public`, без реверс-проксі чи зовнішнього сервера.
 
-### Переваги такого підходу:
+База SQLite створюється **автоматично** за шляхом `DB_PATH` при першому запуску; міграції застосовуються автоматично. Потрібні директорії `storage/`, `storage/sessions`, `storage/cache`, `storage/logs` створюються за потреби. Очистити й перезібрати базу можна видаливши `storage/portfolio.sqlite`.
 
-✅ **Простота** — зрозуміло навіть початківцям  
-✅ **Гнучкість** — легко додати нову сторінку (створи файл у `pages/`)  
-✅ **Безпека** — fallback на 404 для неіснуючих сторінок  
-✅ **Централізація** — вся логіка в одному місці
+## Конфігурація `.env`
 
----
+Файл `.env` у корені навмисно закомічений (навчальний проєкт). Невикористані ключі не викликають помилок. Реальні змінні оточення мають пріоритет над файлом. Значення не замінювати продакшн-орієнтованими.
 
-## 🗄 Робота з базою даних
-
-### Singleton патерн для підключення
-
-Функція `db()` використовує ключове слово **`static`**, що реалізує патерн **Singleton** — створюється лише одне підключення до БД на весь запит.
-
-```php
-function db(): ?PDO
-{
-    static $dbh = null;  // ← Статична змінна зберігається між викликами
-
-    if ($dbh !== null) {
-        return $dbh;  // ← Повертаємо існуюче підключення
-    }
-
-    try {
-        $dbh = new PDO(
-            "mysql:dbname=database;host=localhost;charset=utf8mb4",
-            "username",
-            "password",
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]
-        );
-        return $dbh;
-    } catch (PDOException $e) {
-        error_log("DB Connection Error: " . $e->getMessage());
-        return null;
-    }
-}
+```ini
+PORT=3000
+PUBLIC_URL=http://localhost:3000
+DB_PATH=storage/portfolio.sqlite
+JWT_SECRET=dev-bun-portfolio-secret
+JWT_TTL_SECONDS=604800
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin
+GITHUB_USERNAME=octocat
 ```
 
-### Як працює static:
+- `PORT` / `PUBLIC_URL` — для посилань; сам веб-сервер запускається на `localhost:3000`.
+- `DB_PATH` — шлях до SQLite (відносний шлях рахується від кореня проєкту).
+- `JWT_*` — зберігаються для сумісності навчальної конфігурації, **JWT не реалізовано й не використовується**. Автентифікація — PHP-сесії.
+- `ADMIN_USERNAME` / `ADMIN_PASSWORD` — облікові дані адмінки. За замовчуванням `admin` / `admin`. Пароль у БД зберігається лише як `password_hash`, ніколи відкритим текстом.
+- `GITHUB_USERNAME` — логін GitHub для блоку профілю. Інформація з GitHub **опційна**: якщо API недоступний, сайт працює далі, панель просто не показується. Ніяких зовнішніх API для основного контенту.
+
+## Адмінка
+
+- Вхід: `/admin/login`, **`admin` / `admin`** (з `.env`). Адмінка `/admin`, проєкти `/admin/projects`.
+- Усі адмін-маршрути захищені middleware авторизації. Вихід — `POST /admin/logout`.
+- Після успішного входу `session_regenerate_id(true)`. Захист сесії: `use_strict_mode`, `httponly`, `SameSite=Lax`, `secure=0` (локальний HTTP), `use_only_cookies`, сесії в `storage/sessions`.
+- **CSRF**: токен у сесії + hidden-поле `csrf_token` / заголовок `X-CSRF-Token`, `hash_equals`, перевірка для всіх `POST`. Без валідного токена — `403`.
+- CRUD проєктів: створення / редагування / видалення, перемикання видимості, зміна порядку (↑/↓), валідація на сервері, підготовлені вирази PDO, транзакції для мультизмін. Усі мутації лише через `POST`.
+- HTMX: форми та кнопки оновлюють `#projects-panel` частковими фрагментами; `HX-Request` визначає формат відповіді, але **не** довіряється для безпеки; валідація — server-rendered `422`; конфлікти/помилки — `403/404/405/500`. `hx-confirm` для видалення.
+
+### Маршрути
 
 ```
-1-й виклик: db() → створює нове PDO → зберігає в $dbh → повертає
-2-й виклик: db() → $dbh вже не null → повертає існуюче
-3-й виклик: db() → $dbh вже не null → повертає існуюче
+GET  /                                  головна портфоліо
+GET  /admin                             дашборд
+GET  /admin/login
+POST /admin/login                       +CSRF
+POST /admin/logout                      +CSRF
+GET  /admin/projects
+GET  /admin/projects/create
+POST /admin/projects                    +CSRF
+GET  /admin/projects/{id}/edit
+POST /admin/projects/{id}/update        +CSRF
+POST /admin/projects/{id}/delete        +CSRF
+POST /admin/projects/{id}/visibility    +CSRF
+POST /admin/projects/reorder            +CSRF
 ```
+Невідомий маршрут → `404`. Непідтримуваний метод → `405`. Мутацій через `GET` немає.
 
-**Результат:** економимо ресурси, уникаємо множинних підключень.
+## База даних
 
----
+SQLite, `PRAGMA foreign_keys = ON`, `busy_timeout`, prepared statements, індекси, constraints.
 
-### Helper-функції для роботи з БД
+Таблиці:
+- `projects(id, title, description, image_path, github_url, site_url, tags, sort_order, is_active, created_at, updated_at)` — проєкти, опис, зображення, посилання, технології, порядок, видимість.
+- `admins(id, username UNIQUE, password_hash, created_at, updated_at)` — адмін (хеш `password_hash`, сид з `.env`, синхронізується).
+- `schema_migrations(version, applied_at)` — версія схеми; міграції ідемпотентні.
 
-| Функція | Опис | Приклад |
-|---------|------|---------|
-| `dbGetAll($table)` | Отримати всі записи | `$users = dbGetAll('users')` |
-| `dbGetById($table, $id)` | Знайти за ID | `$user = dbGetById('users', 1)` |
-| `dbInsert($table, $data)` | Додати запис | `dbInsert('users', ['name' => 'John'])` |
-| `dbUpdate($table, $id, $data)` | Оновити запис | `dbUpdate('users', 1, ['name' => 'Jane'])` |
-| `dbDelete($table, $id)` | Видалити запис | `dbDelete('users', 1)` |
-| `dbCount($table)` | Порахувати записи | `$count = dbCount('users')` |
-| `dbPaginate($table, $limit, $page)` | Пагінація | `$posts = dbPaginate('posts', 10, 1)` |
+## HTMX
 
----
+Вендориться `public/vendor/htmx.min.js` (htmx 2.x), без збірки. `public/index.js` лише налаштовує `htmx.config.responseHandling` (своп на `422`) та адаптивне меню; бізнес-логіка лишається в PHP. Server-rendered HTML-фрагменти, `hx-post`, `hx-get`, `hx-target`, `hx-swap`, `hx-confirm`, `HX-Redirect`. Не SPA, не JSON для того, що природно є HTML.
 
-### Приклад використання в коді:
+## Стилі
 
-```php
-// Отримати всі активні проєкти
-$projects = projectGetAllActive();
+`public/index.css` — сучасний CSS3, CSS custom properties, CSS Grid, Flexbox, responsive, semantic HTML, доступність, `prefers-color-scheme` dark, `prefers-reduced-motion`, `color-scheme`. Без Tailwind/Bootstrap/препроцесорів/JS-фреймворків. Рекомендації Modern Web Guidance застосовано.
 
-// Всередині функції:
-function projectGetAllActive(): array
-{
-    $stmt = db()->prepare("SELECT * FROM `projects` WHERE is_active = 1 ORDER BY sort_order ASC");
-    $stmt->execute();
-    return $stmt->fetchAll();
-}
-```
-
----
-
-## 📁 Структура файлів
+## Архітектура
 
 ```
-pan-kit.infinityfreeapp.com/
-├── index.php                 # 🎯 Front Controller (роутинг)
-├── components/               # 🧩 UI компоненти
-│   ├── header.php            # Шапка сайту
-│   └── footer.php            # Підвал сайту
-├── pages/                    # 📄 Сторінки
-│   ├── portfolio.php         # Портфоліо (головна)
-│   ├── admin.php             # Адмін-панель
-│   ├── admin-login.php       # Вхід для адміна
-│   ├── admin-projects.php    # CRUD проєктів
-│   └── 404.php               # Помилка 404
-├── functions/                # ⚙️ Допоміжні функції
-│   ├── data-base.php         # Робота з БД (Singleton, postgres/mysql з URL)
-│   ├── security.php          # CSRF-токени
-│   └── seo.php               # SEO meta-теги + JSON-LD
-├── data/                     # 📊 Дані
-│   └── seo.json              # SEO конфігурація
-├── public/                   # 🌐 Статика + front controller
-│   ├── index.php             # Вхід для docroot=public (Herd/Valet)
-│   ├── index.css             # Стилі (BEM + CSS змінні)
-│   ├── index.js              # JavaScript
-│   ├── favicon.svg           # Іконка (😎)
-│   ├── robots.txt            # Правила для роботів
-│   └── sitemap.xml           # Карта сайту
-├── scripts/init-db.php       # Ініціалізація БД + сиди
-├── .env.example              # Приклад конфіга БД
-└── data-base.sql             # 🗄️ SQL схема бази даних (Postgres)
+public/                 вхід + статика (front controller public/index.php)
+  index.php             роутер + обробка помилок + сесії + autoload
+  index.css, index.js, vendor/htmx.min.js, favicon.svg, robots.txt, sitemap.xml
+src/
+  Controllers/          обробка запитів
+  Services/             бізнес-логіка (Project, Auth, GitHub, SEO)
+  Repositories/         доступ до БД (PDO)
+  Middleware/           Auth, CSRF, Security headers
+  Database/             Connection + Migration (SQLite)
+  Support/              Config, Env, Session, Csrf, Router, Request, Response, View, Logger, helpers
+views/                  PHP-шаблони + layouts + components (екранування e())
+  layouts/, components/, admin/, errors/
+data/seo.json           SEO-метадані
+storage/                SQLite, sessions, cache, logs (рантайм)
+.env                    конфігурація (закомічена)
 ```
 
----
+Без DI-контейнера, ORM, event bus, service locator. Без коментарів у коді — лише docblocks.
 
-## 🚀 Встановлення
+## Безпека
 
-### Вимоги:
-- PHP 8.0+ (розширення `pdo_pgsql` або `pdo_mysql`)
-- PostgreSQL (перевірено Neon) або MySQL 5.7+
-- Веб-сервер (Apache/Nginx) — наприклад, [Herd/Valet](https://herd.laravel.com) локально
+PDO prepared statements; output escaping `htmlspecialchars(ENT_QUOTES|ENT_SUBSTITUTE, UTF-8)`; безпечна валідація URL (`http/https`, без `javascript:`/`data:`); безпечні шляхи зображень (без `..`, схем, виходу за `public/`); CSRF; session id regeneration; авторизація на кожному адмін-маршруті; `password_hash`/`password_verify`; без plaintext-паролів у БД; без JWT; `404/405/403`; приховання помилок/стеку/шляхів; логування в `storage/logs`; security headers (`nosniff`, `DENY`, `Referrer-Policy`, `COOP`).
 
-### Кроки:
+## Тести та верифікація
 
-1. **Клонуйте репозиторій у docroot** (коренем сайту може бути і сама папка, і `public/` — обидва варіанти працюють: `public/index.php` підключає кореневий `index.php`).
-
-2. **Підключіть базу даних через `.env`**
-   Створіть файл `.env` у корені (не комітиться):
-   ```ini
-   NEON_DB=postgresql://user:password@host/dbname?sslmode=require
-   ```
-   Підтримуються схеми `postgres://`/`postgresql://` та `mysql://`. Значення також можна передати через оточення (`NEON_DB`, `DATABASE_URL`, `MYSQL_URL`).
-
-3. **Створіть схему** (таблиці `admin` і `projects`):
-   ```bash
-   php scripts/init-db.php
-   ```
-   Скрипт заодно оновлює локального тест-адміна `admin/admin` — на проді приберіть цей крок або замініть логін/пароль вручну в БД:
-   ```sql
-   INSERT INTO admin (username, password) VALUES ('ваш_логін', '<bcrypt-хеш через generate-hash.php>');
-   ```
-
-4. **Готово!** Відкрийте сайт у браузері. Адмінка: `/?page=admin-login`.
-
----
-
-## 💡 Використання
-
-### Додавання нової сторінки:
-
-1. Створіть файл `pages/my-page.php`:
-   ```php
-   <h1>Моя нова сторінка</h1>
-   <p>Тут якийсь контент</p>
-   ```
-
-2. Відкрийте у браузері:
-   ```
-   https://yoursite.com/?page=my-page
-   ```
-
-### Робота з проєктами через БД:
-
-```php
-// Додати новий проєкт
-dbInsert('projects', [
-    'title' => 'Мій проєкт',
-    'description' => 'Опис проєкту',
-    'github_url' => 'https://github.com/user/repo',
-    'is_active' => 1
-]);
-
-// Отримати проєкт
-$project = dbGetById('projects', 1);
-
-// Оновити
-dbUpdate('projects', 1, ['title' => 'Нова назва']);
-
-// Видалити
-dbDelete('projects', 1);
+Синтаксис:
+```sh
+find src public views -name '*.php' -print0 | xargs -0 -n1 php -l
 ```
 
----
+Покривають: міграції/ініціалізацію БД, CRUD, валідацію некоректного вводу, порядок, видимість, CSRF-відхилення, безпечні URL/зображення, екранування, `404/405`, роутер, парсинг GitHub, хешування пароля адміна.
 
-## 📚 Для чого цей проект?
-
-Цей проект створено з **навчальною метою** для демонстрації:
-
-- ✅ Як працює роутинг на PHP
-- ✅ Як динамічно підключати файли
-- ✅ Як реалізувати Singleton для БД
-- ✅ Як будувати простий CRUD
-- ✅ Як організувати компонентну верстку
-
-**Ідеально підходить для:**
-- Початківців, які вивчають PHP
-- Прикладів на курсах/уроках
-- Швидкого старту власного портфоліо
-
----
-
-## 📄 Ліцензія
-
-Вільне використання для навчальних цілей.
-
----
-
-**Зроблено з ❤️ для навчання**
+Застосунок реально запускався й перевірявся в браузері (Chrome DevTools): публічна сторінка, GitHub-панель, вхід `admin/admin`, session persistence, **CSRF-відхилення**, **404/405**, неавторизований доступ, **HTMX**-часткові оновлення, **додавання**, **редагування**, **видалення**, перемикання видимості, зміна порядку, валідація форм, вихід.
